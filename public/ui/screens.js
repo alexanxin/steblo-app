@@ -15,6 +15,8 @@ export function createScreens(ctx, forms) {
   const row = (...kids) => h("div", { class: "btn-row" }, ...kids);
   const section = (title, ...kids) => h("section", { class: "sec" }, title ? h("h2", null, title) : null, ...kids);
   const note = text => h("p", { class: "note" }, text);
+  // a folded group in a long screen: the title is the tap target
+  const group = (title, open, ...kids) => h("details", { class: "group", open }, h("summary", null, title), h("div", { class: "group-body" }, ...kids));
 
   // ---------- files
   function today() { return new Date().toISOString().slice(0, 10); }
@@ -311,7 +313,7 @@ export function createScreens(ctx, forms) {
     });
     const apply = btn(t("update.apply"), () => up.apply(), "primary");
     apply.hidden = !up.ready;
-    return section(t("settings.aboutTitle"), buildLine, status, up.supported ? row(check, apply) : null, note(t("settings.about")));
+    return section(null, buildLine, status, up.supported ? row(check, apply) : null, note(t("settings.about")));
   }
 
   // ---------- settings
@@ -326,6 +328,7 @@ export function createScreens(ctx, forms) {
     latin.addEventListener("change", async () => { await ctx.setSettings({ latin: latin.checked }); settings(); });
     const me = ctx.meta.thisIsMe ? (ctx.view.merged.get(ctx.meta.thisIsMe) ?? ctx.meta.thisIsMe) : null;
     const body = h("div", { class: "edit" },
+      group(t("settings.groupYou"), true,
       section(t("settings.name"), forms.field("settings.nameHelp", name), nameError,
         btn(t("common.save"), async () => {
           try {
@@ -333,7 +336,8 @@ export function createScreens(ctx, forms) {
           } catch { forms.showError(nameError, t("error.invalid")); }
         })),
       section(t("settings.language"), lang, h("label", { class: "check" }, latin, h("span", null, t("settings.latin")))),
-      section(t("settings.me"), note(me && ctx.view.people.has(me) ? ctx.name(me) : t("settings.meNone")), note(t("settings.meHelp"))),
+      section(t("settings.me"), note(me && ctx.view.people.has(me) ? ctx.name(me) : t("settings.meNone")), note(t("settings.meHelp")))),
+      group(t("settings.groupData"), false,
       section(t("settings.backup"),
         note(age === null ? t("settings.backupNever") : t("settings.backupAge", { days: age })),
         row(btn(t("backup.save"), () => backup(), "primary"), btn(t("restore.button"), () => restore()))),
@@ -341,8 +345,8 @@ export function createScreens(ctx, forms) {
       section(t("settings.storage"),
         note(persisted === true ? t("settings.persisted") : persisted === false ? t("settings.notPersisted") : t("settings.persistUnknown")),
         ctx.lastRedraw.ms !== undefined ? note(t("settings.redraw", { ms: Math.round(ctx.lastRedraw.ms), n: ctx.lastRedraw.people })) : null,
-        ctx.installPrompt ? btn(t("start.install"), async () => { await ctx.installPrompt.prompt(); }) : null),
-      aboutSection());
+        ctx.installPrompt ? btn(t("start.install"), async () => { await ctx.installPrompt.prompt(); }) : null)),
+      group(t("settings.aboutTitle"), false, aboutSection()));
     ctx.openSheet({ title: t("settings.title"), body, foot: [btn(t("common.close"), () => ctx.closeSheet())] });
   }
 

@@ -987,3 +987,12 @@ kbd {
 
 .sync-zoom { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .sync-zoom input[type="range"] { flex: 1; min-width: 0; }
+
+/* folded groups in the settings screen */
+.group { margin-top: 10px; border: 1px solid var(--c-line, rgba(255, 255, 255, 0.1)); border-radius: 10px; }
+.group > summary { cursor: pointer; padding: 12px 14px; font-size: 13px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after { content: "+"; color: var(--c-lime); font-size: 18px; line-height: 1; }
+.group[open] > summary::after { content: "−"; }
+.group-body { padding: 0 14px 14px; }
+.group-body > .sec:first-child { margin-top: 0; }

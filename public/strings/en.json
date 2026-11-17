@@ -402,5 +402,7 @@
   "about.ready": "A new version is ready. Tap Update.",
   "about.offline": "Can't check without internet. Try again when you are online.",
   "about.failed": "The new version could not be downloaded. Try again later.",
-  "about.unsupported": "This browser can't update the app by itself."
+  "about.unsupported": "This browser can't update the app by itself.",
+  "settings.groupYou": "You",
+  "settings.groupData": "Your data"
 }

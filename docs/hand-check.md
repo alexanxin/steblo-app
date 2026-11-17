@@ -111,3 +111,18 @@ Use two phones with the same build, each with a tree from `node scripts/make-fix
 - [ ] Editing is locked. *Both phones.* Pass: during a sync or join nothing behind the screen can be tapped; after Finish, Cancel or Close it works again. Simulated.
 
 - [ ] Galaxy S23+: scanning a code from about 20 cm works; tapping the picture refocuses (focus fix, untested on the phone).
+
+## Milestone 7: release (stories not listed above)
+
+Every story in `.scratch/steblo-v1/spec.md` now has a line in this file. These are the last ones. Do them on the deployed preview, with the app installed to the Home Screen.
+
+- [ ] **27** Works offline. *Both phones, installed.* Pass: open the app once online, close it fully, open it again, then turn on airplane mode and open it again: the tree shows and you can add, edit and search a person. Headless-browser checked; phones not yet.
+- [ ] **70** New version, one tap. *Both phones, installed.* Pass: after a new deploy, open the app online and switch away and back (or open **Settings → Check for updates**): "A new version is ready." with **Update**. Tap it: the app reloads on the new version, and **Settings → About** shows the new release code. The tree is unchanged. If the banner never comes, close the app fully and open it once more online.
+- [ ] **70** About and check. *Any phone.* Pass: **Settings → About** shows the version and release code; **Check for updates** says "You have the latest version" when it is, and "Can't check without internet" in airplane mode. Headless-browser checked.
+- [ ] **28, 29** Show, scan, Got it, Next, four-letter check. *Both phones.* Pass: see the Milestone 6 lines above (first scan, four-letter check). Two phones tested by hand 2026-11-17.
+- [ ] **55** An undo reaches relatives. *Both phones.* Pass: delete a person on A, sync to B, undo on A, sync again: the person is back on B. Unit-tested (`convergence`, `history`); not run on phones.
+- [ ] **57** Later edit wins. *Both phones.* Pass: change the same detail on both phones, sync: the later edit shows on both, and the other value is in History. Unit-tested (`apply`, `convergence`).
+- [ ] **63** Re-importing a file. *One phone.* Pass: import the same GEDCOM twice: the second import adds nobody and says so. Unit-tested (`gedcom`).
+- [ ] **73** Add a language. *Computer.* Pass: following CONTRIBUTING.md, a new language appears in Settings and the first-start screen, and `npm test` passes. Today this takes one strings file plus the list of codes in three places, not the one file the story asks for; see CONTRIBUTING.md.
+- [ ] **74** Tree logic runs in Node. *Computer.* Pass: `npm test` passes with no browser. Automated.
+- [ ] **75** No network requests. *Computer.* Pass: `npm test` passes; in the browser's network tab, after the first load only the app's own files appear (no other host). Automated by `tests/no-network.test.js` and the CSP.
