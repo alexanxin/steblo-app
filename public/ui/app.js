@@ -112,10 +112,14 @@ let bannerTimer = 0;
 function notify(message, { kind = "info", action = null, sticky = false } = {}) {
   clearTimeout(bannerTimer);
   clear(el.banner);
-  el.banner.className = `banner banner-${kind}`;
+  // With an action button the notice takes two rows, message above and buttons below, so a phone doesn't squeeze the text.
+  el.banner.className = `banner banner-${kind}${action ? " banner-rows" : ""}`;
   el.banner.append(h("span", null, message));
-  if (action) el.banner.append(h("button", { class: "banner-btn", type: "button", on: { click: () => { el.banner.hidden = true; action.run(); } } }, action.label));
-  el.banner.append(h("button", { class: "banner-btn quiet", type: "button", "aria-label": ctx.t("common.close"), on: { click: () => { el.banner.hidden = true; } } }, "×"));
+  const close = h("button", { class: "banner-btn quiet", type: "button", "aria-label": ctx.t("common.close"), on: { click: () => { el.banner.hidden = true; } } }, "×");
+  if (action) {
+    const run = h("button", { class: "banner-btn", type: "button", on: { click: () => { el.banner.hidden = true; action.run(); } } }, action.label);
+    el.banner.append(h("div", { class: "banner-actions" }, close, run));
+  } else el.banner.append(close);
   el.banner.hidden = false;
   if (!sticky) bannerTimer = setTimeout(() => { el.banner.hidden = true; }, 6000);
 }

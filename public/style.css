@@ -844,6 +844,8 @@ kbd {
   line-height: 1.4;
 }
 .banner-error { border-color: rgba(255, 107, 90, 0.6); }
+.banner-rows { flex-direction: column; align-items: stretch; gap: 8px; width: min(420px, calc(100vw - 16px)); padding: 12px 14px; }
+.banner-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .banner-btn {
   flex: none;
   border: 1px solid var(--c-lime-edge);
