@@ -6,8 +6,11 @@
   <title>Стебло: твоето семејно стебло на телефон</title>
   <meta name="description" content="Бесплатно семејно стебло со отворен код што живее на твојот телефон. Креирај го твојот дел од фамилијарното стебло и спој стебла со роднини со едноставна синхронизација на телефоните преку QR-кодови. Без профил, без сервер.">
   <meta name="theme-color" content="#0e141a">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://steblo.lll.mk/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="mk_MK">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="Стебло">
   <meta property="og:title" content="Стебло: твоето семејно стебло на телефон">
   <meta property="og:description" content="Креирај го твојот дел од фамилијарното стебло и спој стебла со роднини со едноставна синхронизација на телефоните преку QR-кодови. Без профил, без сервер.">
@@ -20,6 +23,25 @@
   <meta name="twitter:title" content="Стебло: твоето семејно стебло на телефон">
   <meta name="twitter:description" content="Креирај го твојот дел од фамилијарното стебло и спој стебла со роднини со едноставна синхронизација на телефоните преку QR-кодови. Без профил, без сервер.">
   <meta name="twitter:image" content="https://steblo.lll.mk/og/steblo-og.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Steblo",
+    "alternateName": "Стебло",
+    "url": "https://steblo.lll.mk/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Any (web browser, Android, iOS)",
+    "browserRequirements": "Requires a modern browser with JavaScript",
+    "description": "A free, open source family tree that lives on your phone. Build your branch and join trees with relatives face to face by QR code. No account, no server.",
+    "inLanguage": ["mk", "en"],
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/alexanxin/steblo-app",
+    "image": "https://steblo.lll.mk/og/steblo-og.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -32,11 +54,11 @@
   <a class="skip" href="#main" data-i18n="landing.skip">Скокни на содржината</a>
 
   <header class="bar">
-    <a class="brand" href="/" data-i18n-label="landing.brand">
+    <a class="brand" href="/" data-i18n-label="landing.brand" aria-label="STEBLO, почетна">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-7m0 0-5-4m5 4 5-4M7 10V6m10 4V6"/></svg></span>
       <span class="brand-name">STEBLO</span>
     </a>
-    <div class="langs" role="group" data-i18n-label="landing.language">
+    <div class="langs" role="group" data-i18n-label="landing.language" aria-label="Јазик">
       <button type="button" class="lang" data-lang="mk" data-latin="0" lang="mk">АБВ</button>
       <button type="button" class="lang" data-lang="mk" data-latin="1" lang="mk-Latn">ABC</button>
       <button type="button" class="lang" data-lang="en" data-latin="0" lang="en">EN</button>
@@ -47,84 +69,84 @@
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-text">
         <h1 id="hero-title" data-i18n="landing.hero.title">Твоето семејно стебло, на телефон.</h1>
-        <p class="lead" data-i18n="landing.hero.lead"></p>
+        <p class="lead" data-i18n="landing.hero.lead">Креирај го твојот дел од фамилијарното стебло, па сретни роднина и спој ги стеблата со едноставна синхронизација на телефоните. Без профил, без сервер.</p>
         <div class="actions">
-          <button type="button" class="cta" id="install-btn" hidden data-i18n="landing.install"></button>
-          <a class="cta" id="open-link" href="/app/" hidden data-i18n="landing.open"></a>
-          <p class="note" id="install-hint" hidden data-i18n="landing.install.browser"></p>
+          <button type="button" class="cta" id="install-btn" hidden data-i18n="landing.install">Инсталирај го Стебло</button>
+          <a class="cta" id="open-link" href="/app/" data-i18n="landing.open">Отвори ја апликацијата</a>
+          <p class="note" id="install-hint" data-i18n="landing.install.browser">Прелистувачот може да го додаде Стебло на почетниот екран од менито.</p>
         </div>
         <div class="ios card" id="ios-steps" hidden>
-          <h2 class="small" data-i18n="landing.ios.title"></h2>
+          <h2 class="small" data-i18n="landing.ios.title">Инсталирај на iPhone</h2>
           <ol>
-            <li data-i18n="landing.ios.step1"></li>
-            <li data-i18n="landing.ios.step2"></li>
+            <li data-i18n="landing.ios.step1">Допри го копчето Сподели во Safari.</li>
+            <li data-i18n="landing.ios.step2">Избери Додај на почетен екран.</li>
           </ol>
         </div>
       </div>
       <div class="phone-wrap">
-        <div id="phone" class="phone" role="img" data-i18n-label="landing.mock.label"></div>
+        <div id="phone" class="phone" role="img" data-i18n-label="landing.mock.label" aria-label="Пример семејно стебло на телефон, со измислени луѓе"></div>
       </div>
     </section>
 
     <section class="wrap block" aria-labelledby="how-title">
-      <h2 id="how-title" data-i18n="landing.how.title"></h2>
+      <h2 id="how-title" data-i18n="landing.how.title">Како работи</h2>
       <ol class="steps">
-        <li class="card"><span class="num" aria-hidden="true">1</span><h3 data-i18n="landing.how.1.title"></h3><p data-i18n="landing.how.1.text"></p></li>
-        <li class="card"><span class="num" aria-hidden="true">2</span><h3 data-i18n="landing.how.2.title"></h3><p data-i18n="landing.how.2.text"></p></li>
-        <li class="card"><span class="num" aria-hidden="true">3</span><h3 data-i18n="landing.how.3.title"></h3><p data-i18n="landing.how.3.text"></p></li>
+        <li class="card"><span class="num" aria-hidden="true">1</span><h3 data-i18n="landing.how.1.title">Креирај го твојот дел од фамилијарното стебло</h3><p data-i18n="landing.how.1.text">Додај се себе си, родители, партнер и деца. Или внеси Gedcom датотека од друга апликација.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">2</span><h3 data-i18n="landing.how.2.title">Сретни роднина</h3><p data-i18n="landing.how.2.text">Седнете заедно. На двата телефона избери &quot;Синхронизирај со роднина&quot;.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">3</span><h3 data-i18n="landing.how.3.title">Скенирајте ги кодовите</h3><p data-i18n="landing.how.3.text">Секој телефон покажува анимирани QR-кодови и го скенира туѓиот. Стеблата се спојуваат.</p></li>
       </ol>
     </section>
 
     <section class="wrap block" aria-labelledby="private-title">
       <div class="card accent">
-        <h2 id="private-title" data-i18n="landing.private.title"></h2>
+        <h2 id="private-title" data-i18n="landing.private.title">Приватно по дизајн</h2>
         <ul class="ticks">
-          <li data-i18n="landing.private.1"></li>
-          <li data-i18n="landing.private.2"></li>
-          <li data-i18n="landing.private.3"></li>
+          <li data-i18n="landing.private.1">Твоето стебло живее само на твојот телефон.</li>
+          <li data-i18n="landing.private.2">Без профил и без сервер на Стебло.</li>
+          <li data-i18n="landing.private.3">Отворен код под MIT лиценца.</li>
         </ul>
-        <a class="link" href="https://github.com/alexanxin/steblo-app" rel="noopener" data-i18n="landing.private.code"></a>
+        <a class="link" href="https://github.com/alexanxin/steblo-app" rel="noopener" data-i18n="landing.private.code">Прочитај го кодот на GitHub</a>
       </div>
     </section>
 
     <section class="wrap block" aria-labelledby="features-title">
-      <h2 id="features-title" data-i18n="landing.features.title"></h2>
+      <h2 id="features-title" data-i18n="landing.features.title">Што може</h2>
       <ul class="features">
-        <li class="card"><h3 data-i18n="landing.features.sync.title"></h3><p data-i18n="landing.features.sync.text"></p></li>
-        <li class="card"><h3 data-i18n="landing.features.gedcom.title"></h3><p data-i18n="landing.features.gedcom.text"></p></li>
-        <li class="card"><h3 data-i18n="landing.features.backup.title"></h3><p data-i18n="landing.features.backup.text"></p></li>
-        <li class="card"><h3 data-i18n="landing.features.offline.title"></h3><p data-i18n="landing.features.offline.text"></p></li>
-        <li class="card"><h3 data-i18n="landing.features.scripts.title"></h3><p data-i18n="landing.features.scripts.text"></p></li>
-        <li class="card"><h3 data-i18n="landing.features.history.title"></h3><p data-i18n="landing.features.history.text"></p></li>
+        <li class="card"><h3 data-i18n="landing.features.sync.title">QR-синхронизација и спојување</h3><p data-i18n="landing.features.sync.text">Стеблата се спојуваат од телефон до телефон. Стебло ги наоѓа заедничките луѓе и те пита за несигурните.</p></li>
+        <li class="card"><h3 data-i18n="landing.features.gedcom.title">GEDCOM увоз и извоз</h3><p data-i18n="landing.features.gedcom.text">Внеси стебло од MyHeritage, Ancestry или Gramps, или импортирај го твоето.</p></li>
+        <li class="card"><h3 data-i18n="landing.features.backup.title">Резервни копии</h3><p data-i18n="landing.features.backup.text">Зачувај датотека со копија кога сакаш и врати ја на кој било телефон.</p></li>
+        <li class="card"><h3 data-i18n="landing.features.offline.title">Работи без интернет</h3><p data-i18n="landing.features.offline.text">По првото отворање се вклучува и без интернет.</p></li>
+        <li class="card"><h3 data-i18n="landing.features.scripts.title">Кирилица и латиница</h3><p data-i18n="landing.features.scripts.text">Имињата и целата апликација се менуваат меѓу македонска кирилица, латиница и англиски.</p></li>
+        <li class="card"><h3 data-i18n="landing.features.history.title">Историја и враќање</h3><p data-i18n="landing.features.history.text">Секоја промена се чува. Врати грешка или види кој што променил.</p></li>
       </ul>
     </section>
 
     <section class="wrap block" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="landing.faq.title"></h2>
+      <h2 id="faq-title" data-i18n="landing.faq.title">Прашања</h2>
       <div class="faq">
-        <details class="card"><summary data-i18n="landing.faq.lost.q"></summary><p data-i18n="landing.faq.lost.a"></p></details>
-        <details class="card"><summary data-i18n="landing.faq.iphone.q"></summary><p data-i18n="landing.faq.iphone.a"></p></details>
-        <details class="card"><summary data-i18n="landing.faq.data.q"></summary><p data-i18n="landing.faq.data.a"></p></details>
-        <details class="card"><summary data-i18n="landing.faq.size.q"></summary><p data-i18n="landing.faq.size.a"></p></details>
-        <details class="card"><summary data-i18n="landing.faq.cities.q"></summary><p data-i18n="landing.faq.cities.a"></p></details>
+        <details class="card"><summary data-i18n="landing.faq.lost.q">Го загубив телефонот. Дали стеблото е изгубено?</summary><p data-i18n="landing.faq.lost.a">Стебло нема копија никаде на друго место, па зачувај резервна копија одвреме-навреме (Поставки, Резервна копија) и чувај ја датотеката на безбедно место. Роднините со кои си се синхронизирал го имаат и она што си го споделил со нив.</p></details>
+        <details class="card"><summary data-i18n="landing.faq.iphone.q">Дали работи на iPhone?</summary><p data-i18n="landing.faq.iphone.a">Да. Отвори ја оваа страница во Safari, допри Сподели, па Додај на почетен екран, и од таму отвори го Стебло. Направи го тоа пред да додадеш некого: Safari и апликацијата на почетниот екран ги чуваат податоците одделно.</p></details>
+        <details class="card"><summary data-i18n="landing.faq.data.q">Дали моите податоци се испраќаат некаде?</summary><p data-i18n="landing.faq.data.a">Не. Стеблото никогаш не го напушта телефонот, освен како QR-кодовите што му ги покажуваш на роднина. Единствено што може да се испрати е пријава за грешка што сам ќе решиш да ја испратиш, а формуларот ти покажува што точно содржи.</p></details>
+        <details class="card"><summary data-i18n="landing.faq.size.q">Колку големо може да биде стеблото?</summary><p data-i18n="landing.faq.size.a">Испробани се стебла со над три илјади луѓе и остануваат брзи.</p></details>
+        <details class="card"><summary data-i18n="landing.faq.cities.q">Роднината ми живее во друг град.</summary><p data-i18n="landing.faq.cities.a">Синхронизацијата бара двата телефона заедно, бидејќи кодовите се покажуваат и скенираат на екраните. Сретнете се кога можете; тоа што ќе го споите потоа продолжува преку следниот роднина што ќе го сретнеш.</p></details>
       </div>
     </section>
 
     <section class="wrap block" aria-labelledby="test-title" id="report">
       <div class="card warn">
-        <h2 id="test-title" data-i18n="landing.test.title"></h2>
-        <p data-i18n="landing.test.text"></p>
+        <h2 id="test-title" data-i18n="landing.test.title">Пробна верзија</h2>
+        <p data-i18n="landing.test.text">Стебло го пробува мала група луѓе. Нешто може да не работи, па чувај резервна копија. Ако нешто тргне наопаку, кажи ни подолу.</p>
       </div>
       <div class="card report-card">
-        <h3 data-i18n="settings.reportTitle"></h3>
+        <h3 data-i18n="settings.reportTitle">Пријави грешка</h3>
         <div id="report-mount"></div>
       </div>
     </section>
   </main>
 
   <footer class="foot wrap">
-    <a class="link" href="https://github.com/alexanxin/steblo-app" rel="noopener" data-i18n="landing.footer.github"></a>
-    <span data-i18n="landing.footer.mit"></span>
+    <a class="link" href="https://github.com/alexanxin/steblo-app" rel="noopener" data-i18n="landing.footer.github">GitHub</a>
+    <span data-i18n="landing.footer.mit">MIT лиценца</span>
     <a class="link" href="https://lll.mk" rel="noopener">lll.mk</a>
   </footer>
 

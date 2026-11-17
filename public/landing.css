@@ -65,7 +65,7 @@ h2.small { font-size: 15px; }
 
 /* the sample phone */
 .phone-wrap { display: grid; place-items: center; }
-.phone { width: min(260px, 72vw); filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
+.phone { width: min(260px, 72vw); aspect-ratio: 300 / 560; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
 .mock { width: 100%; height: auto; display: block; }
 .mock-body { fill: #1b242c; stroke: var(--c-border-strong); }
 .mock-screen { fill: var(--c-bg); stroke: none; }
