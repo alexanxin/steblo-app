@@ -43,7 +43,8 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const wanted = request.mode === "navigate" && url.pathname.endsWith("/") ? urlOf("index.html") : request;
+    // a folder address ("/" or "/app/") is that folder's index.html
+    const wanted = request.mode === "navigate" && url.pathname.endsWith("/") ? urlOf(`${url.pathname.slice(1)}index.html`) : request;
     const hit = await cache.match(wanted, { ignoreSearch: true });
     return hit || fetch(request);
   })());

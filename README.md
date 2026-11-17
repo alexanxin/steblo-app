@@ -6,7 +6,7 @@ Steblo is an installable web app (a PWA). It works offline once it has been open
 
 ## Install
 
-Open the app's web page on your phone, then add it to the Home Screen.
+Open the web page (`steblo.lll.mk`) on your phone; the page has an Install button. The app itself lives at `/app/`.
 
 - **iPhone (Safari):** Share, then Add to Home Screen. Install first; on iPhone the installed app keeps its data apart from the browser tab.
 - **Android (Chrome):** menu, then Install app.
@@ -28,7 +28,7 @@ Each phone keeps a full history of changes. A change a relative made reaches you
 
 ## Privacy
 
-- No server and no accounts. The app makes no network requests except loading itself (a test enforces this).
+- No server and no accounts. The app makes no network requests except loading itself (a test enforces this), and one more: a bug report you choose to send from **Settings → Report a bug** or the landing page. The form shows the exact text first. It holds what you typed plus the version, phone, browser, language and screen, and never any tree data (`tests/report.test.js`).
 - Your tree stays on your phone. Backups and GEDCOM files are files you choose to save; anyone with the file can read it.
 - The code and tests contain invented people only.
 

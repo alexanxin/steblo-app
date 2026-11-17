@@ -1,6 +1,18 @@
 // Registers the service worker, tells the app which release it runs, and checks for a newer one (R15).
 export const APP_VERSION = "0.6";
 
+/** The release hash of the worker that controls this page, or null (no worker yet, or it did not answer). */
+export function readBuild() {
+  const controller = globalThis.navigator?.serviceWorker?.controller;
+  if (!controller) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), 1500);
+    channel.port1.onmessage = event => { clearTimeout(timer); resolve(event.data?.version ?? null); };
+    controller.postMessage("version", [channel.port2]);
+  });
+}
+
 export function createUpdater(ctx) {
   const supported = "serviceWorker" in navigator;
   let reg = null;
@@ -25,17 +37,6 @@ export function createUpdater(ctx) {
       if (worker.state === "installed" && navigator.serviceWorker.controller) { offer(); changed(); }
     });
   };
-
-  function readBuild() {
-    const controller = navigator.serviceWorker.controller;
-    if (!controller) return Promise.resolve(null);
-    return new Promise(resolve => {
-      const channel = new MessageChannel();
-      const timer = setTimeout(() => resolve(null), 1500);
-      channel.port1.onmessage = event => { clearTimeout(timer); resolve(event.data?.version ?? null); };
-      controller.postMessage("version", [channel.port2]);
-    });
-  }
 
   // "latest", "update" (one is ready to apply), "offline", "failed" or "unsupported"
   async function check() {
@@ -62,7 +63,7 @@ export function createUpdater(ctx) {
       reloading = true;
       location.reload();
     });
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(registration => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(registration => {
       reg = registration;
       if (reg.installing) track(reg.installing);
       reg.addEventListener("updatefound", () => track(reg.installing));

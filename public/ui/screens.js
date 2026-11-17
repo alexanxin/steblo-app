@@ -5,6 +5,7 @@ import { duplicatesAround } from "../src/join.js";
 import { randomHex } from "../src/history.js";
 import { h } from "./dom.js";
 import { APP_VERSION } from "./update.js";
+import { createReportForm } from "./report-form.js";
 
 const HEX16 = /^[0-9a-f]{16}$/;
 const MB = 1024 * 1024;
@@ -377,6 +378,7 @@ export function createScreens(ctx, forms) {
         note(persisted === true ? t("settings.persisted") : persisted === false ? t("settings.notPersisted") : t("settings.persistUnknown")),
         ctx.lastRedraw.ms !== undefined ? note(t("settings.redraw", { ms: Math.round(ctx.lastRedraw.ms), n: ctx.lastRedraw.people })) : null,
         ctx.installPrompt ? btn(t("start.install"), async () => { await ctx.installPrompt.prompt(); }) : null)),
+      group(t("settings.reportTitle"), false, createReportForm({ i18n: ctx.i18n, screen: "settings" }).node),
       group(t("settings.aboutTitle"), false, aboutSection()));
     ctx.openSheet({ title: t("settings.title"), body, foot: [btn(t("common.close"), () => ctx.closeSheet())] });
   }

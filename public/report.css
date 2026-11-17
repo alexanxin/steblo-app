@@ -1,0 +1,35 @@
+/* The bug-report form (ui/report-form.js): the same on the landing page and in Settings. Tokens only. */
+.report { display: grid; gap: 8px; }
+.report label { font-weight: 700; font-size: 14px; margin-top: 6px; }
+.report textarea, .report input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--c-border-strong);
+  background: #0b1116;
+  color: var(--c-text);
+  font: 500 16px var(--f-ui);
+  line-height: 1.4;
+  outline: none;
+}
+.report textarea { resize: vertical; }
+.report textarea:focus, .report input[type="text"]:focus { border-color: var(--c-lime); }
+.report .note { margin: 0; font-size: 13px; color: var(--c-muted); line-height: 1.5; }
+.report-count { text-align: right; }
+.report-sub { margin: 10px 0 0; font-size: 13px; letter-spacing: 0.04em; color: var(--c-lime-soft); }
+.report-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 13px; }
+.report-facts dt { color: var(--c-muted); }
+.report-facts dd { margin: 0; font: 600 13px var(--f-mono); overflow-wrap: anywhere; }
+.report-exact-wrap summary { cursor: pointer; font-size: 13px; color: var(--c-lime-soft); padding: 6px 0; }
+.report-exact {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--c-border);
+  background: #0b1116;
+  font: 12px/1.5 var(--f-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.report-status { min-height: 1.5em; color: var(--c-text); }

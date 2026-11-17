@@ -1,0 +1,24 @@
+/* Steblo design tokens: shared by the app (style.css) and the landing page (landing.css). */
+:root {
+  --c-bg: #0e141a;
+  --c-surface: rgba(18, 25, 32, 0.92);
+  --c-card: #131b22;
+  --c-raised: #222b33;
+  --c-border: rgba(221, 227, 236, 0.08);
+  --c-border-strong: rgba(221, 227, 236, 0.16);
+  --c-text: #dde3ec;
+  --c-muted: #8b96a3;
+  --c-dim: #5d6873;
+  --c-lime: #aaf92c;
+  --c-lime-soft: #b2fba5;
+  --c-lime-tint: rgba(178, 251, 165, 0.1);
+  --c-lime-edge: rgba(178, 251, 165, 0.3);
+  --c-warn: #f5a524;
+  --c-warn-tint: rgba(245, 165, 36, 0.12);
+  --c-danger: #ff6b5a;
+  --f-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-head: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}

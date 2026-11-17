@@ -118,7 +118,7 @@ function notify(message, { kind = "info", action = null, sticky = false } = {}) 
   const close = h("button", { class: "banner-btn quiet", type: "button", "aria-label": ctx.t("common.close"), on: { click: () => { el.banner.hidden = true; } } }, "×");
   if (action) {
     const run = h("button", { class: "banner-btn", type: "button", on: { click: () => { el.banner.hidden = true; action.run(); } } }, action.label);
-    el.banner.append(h("div", { class: "banner-actions" }, close, run));
+    el.banner.append(h("div", { class: "banner-actions" }, run), close);
   } else el.banner.append(close);
   el.banner.hidden = false;
   if (!sticky) bannerTimer = setTimeout(() => { el.banner.hidden = true; }, 6000);

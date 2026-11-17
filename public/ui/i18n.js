@@ -7,7 +7,7 @@ const cache = new Map();
 
 async function fetchStrings(lang) {
   if (cache.has(lang)) return cache.get(lang);
-  const response = await fetch(`strings/${lang}.json`);
+  const response = await fetch(new URL(`../strings/${lang}.json`, import.meta.url));
   if (!response.ok) throw new Error(`could not load the ${lang} strings`);
   const strings = await response.json();
   cache.set(lang, strings);
