@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 
 const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
 
@@ -42,6 +43,8 @@ export function render(files, version) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // the landing page carries its default text in the HTML itself: refresh it before hashing
+  execFileSync(process.execPath, [fileURLToPath(new URL("./prerender-landing.mjs", import.meta.url))], { stdio: "inherit" });
   const files = servedFiles();
   const version = versionOf(files);
   writeFileSync(join(publicDir, "sw-files.js"), render(files, version));

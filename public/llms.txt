@@ -1,0 +1,22 @@
+# Steblo
+
+> Steblo is a free, open source (MIT) family tree app for phones. You build your branch of the family tree on your own phone and join trees with relatives face to face by scanning animated QR codes. There is no account and no server: the tree never leaves the phone. It is a progressive web app (PWA) that works offline after the first visit. The interface is in Macedonian (Cyrillic and Latin) and English.
+
+Steblo is in a test phase with a small group of users. Things can break, so users are told to keep backup files.
+
+## Links
+
+- [Website and app](https://steblo.lll.mk/): landing page, with the app itself at https://steblo.lll.mk/app/
+- [Source code on GitHub](https://github.com/alexanxin/steblo-app): MIT licence, README and issues
+- [Full description for LLMs](https://steblo.lll.mk/llms-full.txt): how it works, features, FAQ, privacy and limits
+
+## Privacy facts
+
+- The family tree is stored only on the user's phone (in the browser's local database).
+- No account, no sign-in, no Steblo server, no tracking.
+- A tree is shared only as QR codes shown on one phone screen and scanned by another phone, in person.
+- The one thing that can be sent over the network is a bug report the user chooses to send; the form shows exactly what it contains.
+
+## Optional
+
+- [Македонски](https://steblo.lll.mk/llms-full.txt): a short Macedonian summary is at the end of the full description

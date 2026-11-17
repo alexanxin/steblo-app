@@ -1,0 +1,61 @@
+# Steblo: full description
+
+Steblo is a free, open source family tree app for phones, licensed under the MIT licence. Website: https://steblo.lll.mk/ (the app is at https://steblo.lll.mk/app/). Source code: https://github.com/alexanxin/steblo-app
+
+## What it is
+
+A local-first family tree. Each person builds their own branch on their phone: themselves, parents, partner, children, and so on. When two relatives meet, they join their trees by syncing phone to phone. There is no account, no cloud and no Steblo server; the tree lives only on the phone. Steblo is a progressive web app: it is opened in the browser, can be added to the home screen, and works offline after the first visit.
+
+## How it works
+
+1. Build your branch. Add yourself, your parents, partner and children, or import a GEDCOM file from another program.
+2. Meet a relative. Sit together. On both phones choose "Sync with a relative".
+3. Scan each other's codes. Each phone shows animated QR codes and scans the other's. The trees join. Steblo finds the people both trees share and asks about the uncertain matches.
+
+What you join then travels on through the next relative you meet.
+
+## Features
+
+- QR sync and joining of trees, phone to phone, with matching of shared people.
+- GEDCOM import and export (for example from MyHeritage, Ancestry or Gramps).
+- Backup files that can be saved at any time and restored on any phone.
+- Works offline after the first visit.
+- Macedonian Cyrillic, Macedonian Latin and English; names and the whole interface switch between scripts.
+- History and undo: every change is kept, so a mistake can be undone and changes can be traced.
+
+## Privacy
+
+- The tree is stored only on the user's phone, in the browser's local storage.
+- No account and no Steblo server.
+- The tree leaves the phone only as the QR codes the user shows to a relative.
+- The only data that can be sent over the network is a bug report the user chooses to send; the form shows exactly what it holds.
+- The page loads no external scripts, fonts or trackers.
+- Open source under the MIT licence, so the claims can be checked in the code.
+
+## Questions
+
+Q: I lost my phone. Is my tree gone?
+A: Steblo keeps no copy anywhere else, so save a backup now and then (Settings, Backup) and keep the file somewhere safe. Relatives you synced with also hold what you shared with them.
+
+Q: Does it work on iPhone?
+A: Yes. Open the site in Safari, tap Share, then Add to Home Screen, and open Steblo from there. Do this before adding anyone: Safari and the Home Screen app keep their data apart.
+
+Q: Is my data sent anywhere?
+A: No. The tree never leaves the phone except as the QR codes shown to a relative.
+
+Q: How big can a tree be?
+A: Trees of more than three thousand people have been tried and stay quick.
+
+Q: My relative lives in another city.
+A: Syncing needs both phones together, because the codes are shown and scanned on the screens. Meet when you can; what you join then travels on through the next relative you meet.
+
+## Limits
+
+- Syncing is face to face only; there is no remote or cloud sync.
+- Data is not stored anywhere but the phone, so lost phones without a backup mean lost data.
+- Safari and the installed Home Screen app on iPhone keep separate data.
+- Test phase: a small group is trying Steblo, so things can break.
+
+## Кратко на македонски
+
+Стебло е бесплатно семејно стебло со отворен код (MIT) што живее на твојот телефон. Го градиш својот дел од стеблото, а потоа со роднина спојувате стебла со скенирање анимирани QR-кодови, лице в лице. Без профил и без сервер: податоците остануваат на телефонот. Работи и без интернет. Адреса: https://steblo.lll.mk/ , код: https://github.com/alexanxin/steblo-app
