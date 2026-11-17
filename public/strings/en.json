@@ -273,7 +273,7 @@
   "save.quota": "Couldn't save: the phone is out of space. Your last change was not kept. Free some space or reopen the app.",
   "search.none": "Nobody found.",
   "search.placeholder": "Search by name…",
-  "settings.about": "Steblo is free and open source. Your tree stays on your phone; nothing is sent anywhere unless you choose to send a bug report.",
+  "settings.about": "Steblo is free. Your tree stays on your phone; nothing is sent anywhere unless you choose to send a bug report.",
   "settings.backup": "Backup",
   "settings.backupAge": "Last backup: {days} days ago.",
   "settings.backupNever": "No backup has been saved yet.",
@@ -435,7 +435,7 @@
   "report.failed": "The report could not be sent. Check your internet and try again.",
   "report.mail": "Send by email instead",
   "landing.docTitle": "Steblo: your family tree on your phone",
-  "landing.description": "A free, open source family tree that lives on your phone. Build your branch and join trees with relatives face to face by QR code. No account, no server.",
+  "landing.description": "A free family tree that lives on your phone. Build your branch and join trees with relatives face to face by QR code. No account, no server.",
   "landing.skip": "Skip to content",
   "landing.language": "Language",
   "landing.brand": "STEBLO, home",
@@ -458,8 +458,7 @@
   "landing.private.title": "Private by design",
   "landing.private.1": "Your tree lives only on your phone.",
   "landing.private.2": "No account and no Steblo server.",
-  "landing.private.3": "Open source under the MIT licence.",
-  "landing.private.code": "Read the code on GitHub",
+  "landing.private.3": "Free to use.",
   "landing.features.title": "What it does",
   "landing.features.sync.title": "QR sync and joining",
   "landing.features.sync.text": "Trees join phone to phone. Steblo finds the people you share and asks about the uncertain ones.",
@@ -485,7 +484,5 @@
   "landing.faq.cities.q": "My relative lives in another city.",
   "landing.faq.cities.a": "Syncing needs both phones together, because the codes are shown and scanned on the screens. Meet when you can; what you join then travels on through the next relative you meet.",
   "landing.test.title": "A test version",
-  "landing.test.text": "Steblo is being tried by a small group. Things can break, so keep a backup. If something goes wrong, tell us below.",
-  "landing.footer.github": "GitHub",
-  "landing.footer.mit": "MIT licence"
+  "landing.test.text": "Steblo is being tried by a small group. Things can break, so keep a backup. If something goes wrong, tell us below."
 }

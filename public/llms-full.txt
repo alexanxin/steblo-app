@@ -1,6 +1,6 @@
 # Steblo: full description
 
-Steblo is a free, open source family tree app for phones, licensed under the MIT licence. Website: https://steblo.lll.mk/ (the app is at https://steblo.lll.mk/app/). Source code: https://github.com/alexanxin/steblo-app
+Steblo is a free family tree app for phones. Website: https://steblo.lll.mk/ (the app is at https://steblo.lll.mk/app/).
 
 ## What it is
 
@@ -30,7 +30,7 @@ What you join then travels on through the next relative you meet.
 - The tree leaves the phone only as the QR codes the user shows to a relative.
 - The only data that can be sent over the network is a bug report the user chooses to send; the form shows exactly what it holds.
 - The page loads no external scripts, fonts or trackers.
-- Open source under the MIT licence, so the claims can be checked in the code.
+- Free to use.
 
 ## Questions
 
@@ -58,4 +58,4 @@ A: Syncing needs both phones together, because the codes are shown and scanned o
 
 ## Кратко на македонски
 
-Стебло е бесплатно семејно стебло со отворен код (MIT) што живее на твојот телефон. Го градиш својот дел од стеблото, а потоа со роднина спојувате стебла со скенирање анимирани QR-кодови, лице в лице. Без профил и без сервер: податоците остануваат на телефонот. Работи и без интернет. Адреса: https://steblo.lll.mk/ , код: https://github.com/alexanxin/steblo-app
+Стебло е бесплатно семејно стебло што живее на твојот телефон. Го градиш својот дел од стеблото, а потоа со роднина спојувате стебла со скенирање анимирани QR-кодови, лице в лице. Без профил и без сервер: податоците остануваат на телефонот. Работи и без интернет. Адреса: https://steblo.lll.mk/ 
