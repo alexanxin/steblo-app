@@ -67,6 +67,20 @@ test("an anchor is partners[0], and a child appears once in the forest", () => {
   assert.equal(kids.length, 1);
 });
 
+test("a husband who married in does not start a line of his own: the family hangs under the wife's line", () => {
+  const h = makeTree();
+  const gjeko = h.add({ g: "Ѓеко", s: "Новаков", sx: "M" });
+  const teodora = h.addRel(gjeko, "child", { g: "Теодора", s: "Новакова", sx: "F" });
+  const danilo = h.addRel(teodora, "partner", { g: "Данило", s: "Чарин", sx: "M" }); // no parents in the tree
+  const miro = h.addRel(teodora, "child", { g: "Миро", s: "Чарин", sx: "M" }, { otherParent: danilo });
+  const layout = layoutForest(h.tree.view());
+  assert.equal(layout.lineages.length, 1, "one line, from Gjeko");
+  assert.equal(layout.lineages[0].size, 3, "Gjeko, Teodora and Miro (Danilo is a line on Teodora's card)");
+  const placed = new Set(layout.nodes.map(n => n.id));
+  assert.ok(placed.has(gjeko) && placed.has(teodora) && placed.has(miro));
+  assert.equal(layout.host.get(danilo), teodora, "Danilo is hosted on his wife's card");
+});
+
 test("an ancestor loop stops at the repeat", () => {
   // Miro is Ema's parent and Ema is Miro's parent: records a person can reach through sync, not through the UI
   const h = makeTree();

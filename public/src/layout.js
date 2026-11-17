@@ -2,7 +2,7 @@
 // The maths is ported from the private app's layout, changed to read view().families:
 //   - a person's ancestors come from their own family (the family they are a child of)
 //   - descendants come from every family where they are a partner (hourglass), or from the
-//     families they anchor (whole tree): the anchor of a family is partners[0]
+//     families they anchor (whole tree): the anchor of a family is partners[0], or the wife when the husband married in
 //   - a child is in one family only, so it is drawn once
 // Result: { nodes, edges, bounds, chips, vertices, lineages, host }.
 //   nodes     [{ id, x, y, kind }]   kind "" or "spouse"; x is the card centre
@@ -37,20 +37,29 @@ function indexOf(view) {
   if (cached) return cached;
   const ownFam = new Map(); // child → the family it is a child of
   const partnerFams = new Map(); // person → families where they are a partner
-  const anchorFams = new Map(); // person → families with children that they anchor (partners[0])
-  const anchored = new Set(); // people who are partners[0] of any family
+  const anchorFams = new Map(); // person → families with children that they anchor
+  const anchored = new Set(); // people who anchor any family
+  for (const family of view.families) for (const child of family.children) ownFam.set(child, family);
+  // The anchor is partners[0] (the husband first), unless he married in (no parents here) while the wife has
+  // parents in the tree: then the family hangs under her line, so a married-in husband starts no line of his own.
+  const anchorOf = family => {
+    const [first, second] = family.partners;
+    return second !== undefined && !ownFam.has(first) && ownFam.has(second) ? second : first;
+  };
+  const anchors = new Map(); // family → its anchor
   for (const family of view.families) {
-    for (const child of family.children) ownFam.set(child, family);
     for (const p of family.partners) push(partnerFams, p, family);
-    anchored.add(family.partners[0]);
-    if (family.children.length > 0) push(anchorFams, family.partners[0], family);
+    const anchor = anchorOf(family);
+    anchors.set(family, anchor);
+    anchored.add(anchor);
+    if (family.children.length > 0) push(anchorFams, anchor, family);
   }
   // A married-in partner (no parents, anchors nothing) has no card in the whole tree: a line on the anchor's card.
   const hosted = new Map();
   for (const [id, fams] of partnerFams) {
     if (ownFam.has(id) || anchored.has(id) || !view.people.has(id)) continue;
-    const family = fams.find(f => f.partners[0] !== id && view.people.has(f.partners[0]));
-    if (family) hosted.set(id, family.partners[0]);
+    const family = fams.find(f => anchors.get(f) !== id && view.people.has(anchors.get(f)));
+    if (family) hosted.set(id, anchors.get(family));
   }
   const result = { ownFam, partnerFams, anchorFams, hosted, loops: view.attention.loops.length > 0 };
   indexes.set(view, result);
