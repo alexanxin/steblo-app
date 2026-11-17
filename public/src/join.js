@@ -103,16 +103,6 @@ export function blockReasons(view, x, y, ctx = {}) {
   return reasons;
 }
 
-/** Each side has exactly one parent of x's sex (sides come from `ctx.incoming`, the new link records). */
-function oneParentEachSide(view, X, Y, ctx) {
-  if (!ctx.anchor || !ctx.incoming) return false;
-  const fits = sex => e => { const s = knownSex(view.people.get(e.id)?.f ?? {}); return sex === undefined || s === undefined || s === sex; };
-  const sex = knownSex(view.people.get(X).f) ?? knownSex(view.people.get(Y).f);
-  const parents = (graphOf(view).parentsOf.get(resolveIn(view, ctx.anchor)) ?? []).filter(fits(sex));
-  const isNew = e => e.ids.every(id => ctx.incoming.has(id));
-  return parents.filter(isNew).length === 1 && parents.filter(e => !isNew(e)).length === 1;
-}
-
 /** Both marriage dates (the partnership of the anchor with each) are exact and in the same year. */
 function marriagesAgree(view, X, Y, ctx) {
   if (!ctx.anchor) return false;
@@ -151,13 +141,13 @@ function evaluate(view, x, y, relation, ctx) {
   let possible;
   if (rel === "parent") {
     certain = given === "same" && surname && years !== "near";
-    possible = named || (given === "placeholder" && oneParentEachSide(view, X, Y, ctx));
+    possible = named; // a placeholder name never matches: nothing identifies the person
   } else if (rel === "partner") {
     certain = given === "same" && surname && (years === "equal" || marriagesAgree(view, X, Y, ctx));
     possible = named;
   } else {
     certain = given === "same" && surname && (years === "equal" || (years === "unknown" && !sameNamedSibling(view, X, Y, ctx)));
-    possible = named || (years === "equal" && surname);
+    possible = named || (given !== "placeholder" && years === "equal" && surname);
   }
   const level = certain ? "certain" : possible ? "possible" : "none";
   return { level, score: [GIVEN_RANK[given] ?? 2, surname ? 0 : 1, YEARS_RANK[years]] };

@@ -273,9 +273,9 @@ The same functions give the female form for prefilling a new relative.
 
 | Relation | Certain when (all of these, and not blocked) | Possible when (not blocked, not certain) |
 |---|---|---|
-| parents | given same; surname match; years equal or unknown | given same or close; or either is a placeholder and each side has exactly one parent of x's sex |
+| parents | given same; surname match; years equal or unknown | given same or close |
 | partners | given same; surname match; birth years equal, or both marriage dates exact and in the same year | given same or close |
-| children | given same; surname match; years equal, or years unknown and no other child of y's family has the same given key | given same or close; or both birth dates exact and equal with a surname match (one child recorded under two names) |
+| children | given same; surname match; years equal, or years unknown and no other child of y's family has the same given key | given same or close; or both birth dates exact and equal with a surname match and neither given name a placeholder (one child recorded under two names) |
 
 **Uniqueness.** A certain pair counts only if x has exactly one certain y, and y exactly one certain x. Otherwise every such pair is downgraded to possible.
 

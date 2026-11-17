@@ -147,17 +147,16 @@ test("one child under two names is possible", () => {
   assert.equal(compareCandidates(w.view(), x, noYear, "child"), "none");
 });
 
-test("a placeholder parent is possible only when each side has one parent of that sex", () => {
+test("a placeholder name never matches: nothing identifies the person", () => {
   const w = around();
   const y = w.rel("parent", { g: "Теодора", s: "Новакова", sx: "F" });
   const x = w.rel("parent", {}); // a nameless parent (added second: a first one would be filled by the next parent)
   const incoming = new Set([linkId("parent", x, w.m)]);
-  assert.equal(compareCandidates(w.view(), x, y, "parent", { anchor: w.m, incoming }), "possible");
-  // without the anchor the side rule can't be checked
-  assert.equal(compareCandidates(w.view(), x, y, "parent"), "none");
-  // both links on one side: the other side has no parent of that sex
-  const both = new Set([linkId("parent", x, w.m), linkId("parent", y, w.m)]);
-  assert.equal(compareCandidates(w.view(), x, y, "parent", { anchor: w.m, incoming: both }), "none");
+  assert.equal(compareCandidates(w.view(), x, y, "parent", { anchor: w.m, incoming }), "none");
+  // a child with no name but the same exact birth date and surname is not offered either
+  const a = w.rel("child", { g: "Ема", s: "Новакова", bd: { y: 1951 } });
+  const b = w.rel("child", { g: "дете", s: "Новакова", bd: { y: 1951 } });
+  assert.equal(compareCandidates(w.view(), a, b, "child"), "none");
 });
 
 test("uniqueness downgrades two certain candidates to possible", () => {
