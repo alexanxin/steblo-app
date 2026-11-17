@@ -169,3 +169,13 @@ export function restoreBackup(valid, { device, name, now = Date.now() } = {}) {
     history: valid.history,
   };
 }
+
+/**
+ * The state of a phone with nothing on it (Settings, "Erase everything on this phone"): no people, no history, a new
+ * device ID, the name and settings kept, and no backup date. `storage.restore` swaps it in as one transaction.
+ */
+export function emptyState({ device, name, settings = {} }) {
+  const state = restoreBackup({ records: new Map(), history: [], createdAt: 0, meta: { name: "", thisIsMe: null, settings } }, { device, name });
+  state.meta.lastBackup = null;
+  return state;
+}

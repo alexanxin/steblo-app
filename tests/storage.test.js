@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { IDBFactory, IDBDatabase } from "fake-indexeddb";
 import { openStorage } from "../public/ui/storage.js";
 import { makeGroup } from "../public/src/history.js";
+import { emptyState } from "../public/src/backup.js";
 import { pid, T0 } from "./fixtures/helpers.js";
 
 const DEVICE = pid("d", 1);
@@ -204,4 +205,19 @@ test("exportRaw works in state newer", async () => {
   assert.equal(raw.meta.name, "Newer phone");
   assert.equal(raw.history.length, 1);
   old.close();
+});
+
+test("start over: an empty state swaps in, keeps the name and settings, and the phone gets a new device", async () => {
+  const { storage } = await ready();
+  await storage.commit(change([[pid("a", 1), rec("Miro")], [pid("a", 2), rec("Ема")]], { device: DEVICE, name: "Before" }));
+  const state = emptyState({ device: pid("d", 9), name: "Before", settings: { lang: "mk", latin: true } });
+  assert.equal([...state.records.values()].filter(r => r.kind === "person").length, 0);
+  await storage.restore(state);
+  const loaded = await storage.load();
+  assert.deepEqual([...loaded.records.values()].filter(r => r.kind === "person"), []);
+  assert.equal(loaded.history.length, 0);
+  assert.equal(loaded.meta.device, pid("d", 9));
+  assert.equal(loaded.meta.name, "Before");
+  assert.deepEqual(loaded.meta.settings, { lang: "mk", latin: true });
+  assert.ok(!loaded.meta.lastBackup && !loaded.meta.thisIsMe);
 });

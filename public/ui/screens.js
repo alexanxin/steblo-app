@@ -1,5 +1,5 @@
 // The other screens: menu, Needs attention, History, Settings, backup, restore, GEDCOM, duplicates.
-import { writeBackup, validateBackup, restoreBackup } from "../src/backup.js";
+import { writeBackup, validateBackup, restoreBackup, emptyState } from "../src/backup.js";
 import { importGedcom, exportGedcom } from "../src/gedcom.js";
 import { duplicatesAround } from "../src/join.js";
 import { randomHex } from "../src/history.js";
@@ -234,6 +234,36 @@ export function createScreens(ctx, forms) {
     });
   }
 
+  /** Settings, Your data: remove the whole tree from this phone, so a file can be imported into an empty app. */
+  function startOver() {
+    const word = t("erase.word");
+    const input = forms.text("", { "aria-label": t("startover.type", { word }) });
+    const go = btn(t("startover.go"), async () => {
+      try {
+        const state = emptyState({ device: randomHex(8), name: ctx.meta.name, settings: ctx.meta.settings });
+        await ctx.storage.restore(state);
+        ctx.closeSheet(false);
+        await ctx.adoptState({ ...state, historyDropped: false });
+        ctx.notify(t("startover.done"));
+      } catch (err) {
+        ctx.notify(t("save.failed"), { kind: "error", sticky: true });
+        console.error(err);
+      }
+    }, "danger");
+    go.disabled = true;
+    input.addEventListener("input", () => { go.disabled = input.value.trim().toLowerCase() !== word.toLowerCase(); });
+    ctx.openSheet({
+      title: t("startover.title"),
+      body: h("div", { class: "edit" }, h("p", { class: "ask" }, t("startover.text", { n: ctx.view.people.size })), forms.field("startover.type", input, null, { word })),
+      foot: [
+        ctx.view.people.size > 0 ? btn(t("restore.saveFirst"), async () => { await saveFile(`steblo-backup-${today()}.json`, writeBackup({ records: ctx.tree.records(), meta: ctx.meta, history: ctx.history, createdAt: Date.now() }), "application/json"); }) : null,
+        go,
+        btn(t("common.cancel"), () => ctx.closeSheet()),
+      ].filter(Boolean),
+    });
+    input.focus();
+  }
+
   async function gedcomImport() {
     const file = await chooseFile(".ged,.gedcom,text/plain");
     if (!file) return;
@@ -342,6 +372,7 @@ export function createScreens(ctx, forms) {
         note(age === null ? t("settings.backupNever") : t("settings.backupAge", { days: age })),
         row(btn(t("backup.save"), () => backup(), "primary"), btn(t("restore.button"), () => restore()))),
       section(t("settings.gedcom"), row(btn(t("gedcom.importButton"), () => gedcomImport()), btn(t("gedcom.exportButton"), () => gedcomExport()))),
+      section(t("settings.startover"), note(t("settings.startoverHelp")), btn(t("startover.go"), () => startOver(), "danger")),
       section(t("settings.storage"),
         note(persisted === true ? t("settings.persisted") : persisted === false ? t("settings.notPersisted") : t("settings.persistUnknown")),
         ctx.lastRedraw.ms !== undefined ? note(t("settings.redraw", { ms: Math.round(ctx.lastRedraw.ms), n: ctx.lastRedraw.people })) : null,

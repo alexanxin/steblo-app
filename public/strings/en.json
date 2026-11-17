@@ -404,5 +404,12 @@
   "about.failed": "The new version could not be downloaded. Try again later.",
   "about.unsupported": "This browser can't update the app by itself.",
   "settings.groupYou": "You",
-  "settings.groupData": "Your data"
+  "settings.groupData": "Your data",
+  "settings.startover": "Start over",
+  "settings.startoverHelp": "Remove the whole tree from this phone so you can begin again, for example to import a file into an empty app.",
+  "startover.title": "Erase everything on this phone?",
+  "startover.text": "This removes all {n} people, the history and the sync records from this phone only. Other phones, saved backups and GEDCOM files keep their copy. It can't be undone here: save a backup first if you may want it back.",
+  "startover.type": "Type {word} to confirm",
+  "startover.go": "Erase everything",
+  "startover.done": "This phone is empty."
 }
