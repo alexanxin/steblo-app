@@ -827,7 +827,7 @@ kbd {
 
 .banner {
   position: fixed;
-  z-index: 40;
+  z-index: 55;
   left: 50%;
   bottom: 64px;
   transform: translateX(-50%);

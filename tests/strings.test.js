@@ -10,6 +10,7 @@ const languages = readdirSync(new URL("strings/", dir)).filter(f => f.endsWith("
 
 // keys built from a variable: the values the code can put there
 const DYNAMIC = {
+  "about.${result}": ["latest", "update", "offline", "failed", "unsupported"],
   "date.${v}": ["abt", "bef", "aft", "est"],
   "dup.${d.relation}": ["parent", "partner", "child"],
   "form.add.${relation}": ["parent", "child", "partner", "sibling"],

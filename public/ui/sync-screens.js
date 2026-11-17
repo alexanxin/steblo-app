@@ -16,7 +16,7 @@ import { hasCamera, startScanner } from "./scanner.js";
 import { showStream } from "./display.js";
 import { h } from "./dom.js";
 
-const APP_VERSION = "0.6";
+import { APP_VERSION } from "./update.js";
 
 export function createSync(ctx, overlay, join) {
   const { t } = ctx;

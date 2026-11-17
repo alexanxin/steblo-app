@@ -4,6 +4,7 @@ import { importGedcom, exportGedcom } from "../src/gedcom.js";
 import { duplicatesAround } from "../src/join.js";
 import { randomHex } from "../src/history.js";
 import { h } from "./dom.js";
+import { APP_VERSION } from "./update.js";
 
 const HEX16 = /^[0-9a-f]{16}$/;
 const MB = 1024 * 1024;
@@ -294,6 +295,25 @@ export function createScreens(ctx, forms) {
     ctx.openSheet({ title: t("dup.title", { name: ctx.name(id) }), body: h("div", { class: "edit" }, ...body), foot: [btn(t("common.close"), () => ctx.closeSheet())] });
   }
 
+  // ---------- about: the version and the check for a newer one
+  function aboutSection() {
+    const up = ctx.updater;
+    const status = note(up.ready ? t("about.ready") : "");
+    const buildLine = note(t("about.version", { version: APP_VERSION }));
+    up.build().then(build => { if (build) buildLine.textContent = t("about.versionBuild", { version: APP_VERSION, build: build.slice(0, 8) }); });
+    const check = btn(t("about.check"), async () => {
+      check.disabled = true;
+      status.textContent = t("about.checking");
+      const result = await up.check();
+      check.disabled = false;
+      status.textContent = t(`about.${result}`);
+      if (result === "update") apply.hidden = false;
+    });
+    const apply = btn(t("update.apply"), () => up.apply(), "primary");
+    apply.hidden = !up.ready;
+    return section(t("settings.aboutTitle"), buildLine, status, up.supported ? row(check, apply) : null, note(t("settings.about")));
+  }
+
   // ---------- settings
   async function settings() {
     const persisted = await ctx.persisted();
@@ -322,7 +342,7 @@ export function createScreens(ctx, forms) {
         note(persisted === true ? t("settings.persisted") : persisted === false ? t("settings.notPersisted") : t("settings.persistUnknown")),
         ctx.lastRedraw.ms !== undefined ? note(t("settings.redraw", { ms: Math.round(ctx.lastRedraw.ms), n: ctx.lastRedraw.people })) : null,
         ctx.installPrompt ? btn(t("start.install"), async () => { await ctx.installPrompt.prompt(); }) : null),
-      note(t("settings.about")));
+      aboutSection());
     ctx.openSheet({ title: t("settings.title"), body, foot: [btn(t("common.close"), () => ctx.closeSheet())] });
   }
 

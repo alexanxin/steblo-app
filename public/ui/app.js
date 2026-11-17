@@ -18,6 +18,7 @@ import { createOverlay } from "./overlay.js";
 import { createSync } from "./sync-screens.js";
 import { createJoin } from "./join-screens.js";
 import { h, svg, $, $$, clear } from "./dom.js";
+import { createUpdater } from "./update.js";
 
 const MAX_DEPTH = 8;
 const DAY = 86_400_000;
@@ -100,6 +101,7 @@ const forms = createForms(ctx);
 const screens = createScreens(ctx, forms);
 ctx.screens = screens;
 ctx.forms = forms;
+ctx.updater = createUpdater(ctx);
 const overlay = createOverlay(ctx);
 ctx.overlay = overlay;
 ctx.join = createJoin(ctx, overlay);
@@ -611,7 +613,7 @@ async function main() {
   await begin(state);
   route();
 }
-main().catch(err => {
+main().then(() => setTimeout(() => ctx.updater.start(), 1500)).catch(err => {
   console.error(err);
   gateMessage("Steblo", String(err?.message || err));
 });
