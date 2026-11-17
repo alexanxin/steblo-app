@@ -3,7 +3,8 @@
 import { capHistory, scrubErased } from "../src/history.js";
 import { isErased } from "../src/records.js";
 
-export const DB_NAME = "steblo";
+// not "steblo": the private app used that name on steblo.lll.mk with other stores, and its data must stay untouched there
+export const DB_NAME = "steblo-oss";
 export const SCHEMA_VERSION = 1;
 export const LOCK_NAME = "steblo-writer";
 export const MAX_HISTORY_BYTES = 20 * 1024 * 1024;
