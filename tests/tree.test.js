@@ -512,6 +512,50 @@ test("undo of filling a placeholder empties it again", () => {
   assert.equal(h.tree.view().people.has(placeholder), true);
 });
 
+test("linking a real parent to a child whose other parent is a placeholder fills the placeholder", () => {
+  const h2 = makeTree();
+  const kid = h2.add({ g: "Данило" });
+  const sib = h2.addRel(kid, "sibling", { g: "Миро" });
+  const empty = h2.tree.view().parentLinks.find(l => l.child === kid).parent;
+  const teodora = h2.add({ g: "Теодора", sx: "F" });
+  // give the child one real parent by linking, then a placeholder stays for the other slot
+  h2.run(h2.tree.link("parent", teodora, kid));
+  assert.equal(h2.tree.view().parentLinks.filter(l => l.child === kid).length, 2);
+  const adam2 = h2.add({ g: "Адам", sx: "M" });
+  const change = h2.run(h2.tree.link("parent", adam2, kid));
+  assert.equal(change.group.action, "add");
+  const view = h2.tree.view();
+  const parents = view.parentLinks.filter(l => l.child === kid).map(l => h2.tree.resolve(l.parent));
+  assert.ok(parents.includes(h2.tree.resolve(adam2)));
+  assert.ok(parents.includes(h2.tree.resolve(teodora)));
+  assert.ok(!parents.includes(h2.tree.resolve(empty)) || h2.tree.resolve(empty) === h2.tree.resolve(adam2));
+  // the brother also gets the new parent
+  const sibParents = view.parentLinks.filter(l => l.child === sib).map(l => h2.tree.resolve(l.parent));
+  assert.ok(sibParents.includes(h2.tree.resolve(adam2)));
+  // one undo takes it all back
+  const undo = h2.run(h2.tree.undo(change.group));
+  assert.equal(undo.skipped, 0);
+  const back = h2.tree.view().parentLinks.filter(l => l.child === kid).map(l => h2.tree.resolve(l.parent));
+  assert.ok(!back.includes(h2.tree.resolve(adam2)));
+  assert.equal(h2.tree.view().people.has(adam2), true);
+});
+
+test("a child with two real parents still refuses a third, and the error says why", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  h.addRel(danilo, "parent", { g: "Адам", sx: "M" });
+  h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const lea = h.add({ g: "Леа" });
+  assert.throws(() => h.tree.link("parent", lea, danilo), err => err.code === "state" && err.field === "parents");
+});
+
+test("making a person their own ancestor is refused with its own reason", () => {
+  const h = makeTree();
+  const adam = h.add({ g: "Адам" });
+  const danilo = h.addRel(adam, "child", { g: "Данило" });
+  assert.throws(() => h.tree.link("parent", danilo, adam), err => err.code === "state" && err.field === "ancestor");
+});
+
 test("a parent is still created when there is no placeholder", () => {
   const h = makeTree();
   const danilo = h.add({ g: "Данило" });

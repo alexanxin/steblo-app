@@ -547,19 +547,37 @@ export function createTree({ device, name = "", records = new Map(), clock, now 
       const key = kind === "parent" ? `p:${parentId}:${childId}` : parentId < childId ? `u:${parentId}:${childId}` : `u:${childId}:${parentId}`;
       const existing = a.links.get(key);
       if (existing && !existing.deleted) return nothing();
+      let placeholder = null;
       if (kind === "parent") {
         const live = a.liveLinks();
-        if ((live.parentsOf.get(childId)?.length ?? 0) >= 2) throw fail("that person already has two parents", "state");
-        // the new parent must not be the child's own descendant: walk up from the new parent
+        const parents = live.parentsOf.get(childId) ?? [];
+        if (parents.length >= 2) {
+          // a nameless parent (made by "sibling" or "stepparent") is a free slot: the new parent takes its place
+          placeholder = parents.map(pid => a.setOf(pid)).find(set => set?.state === "visible" && isPlaceholder(set) && set.id !== first.id) ?? null;
+          if (!placeholder) throw fail("that person already has two parents", "state", "parents");
+        }
+        // the new parent must not be the child's own descendant (nor a descendant of the placeholder's children): walk up from the new parent
+        const targets = new Set([childId]);
+        if (placeholder) for (const [cid, pids] of live.parentsOf) if (pids.includes(placeholder.id)) targets.add(cid);
         const seen = new Set();
         const todo = [parentId];
         while (todo.length) {
           const id = todo.pop();
-          if (id === childId) throw fail("that would make a person their own ancestor", "state");
+          if (targets.has(id)) throw fail("that would make a person their own ancestor", "state", "ancestor");
           if (seen.has(id)) continue;
           seen.add(id);
           todo.push(...(live.parentsOf.get(id) ?? []));
         }
+      }
+      if (placeholder) {
+        // merge the placeholder into the new parent: its other children share the new parent too
+        const [low, high] = first.id < placeholder.id ? [first.id, placeholder.id] : [placeholder.id, first.id];
+        const mid = linkId("merge", low, high);
+        const d = draft("add");
+        const merged = records.get(mid);
+        if (!merged) d.create(mid, { del: false });
+        else d.edit(mid, "del", false, merged.f.del);
+        return d.finish([parentId, childId]);
       }
       const d = draft(existing ? "restore" : "add");
       if (existing) for (const rid of existing.ids) d.edit(rid, "del", false, existing.f.del);
