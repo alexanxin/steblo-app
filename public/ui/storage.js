@@ -1,10 +1,12 @@
 // IndexedDB storage: one transaction per change, migrations with a snapshot, one writer (reference R14).
 // Browser module, but it takes `indexedDB` and `locks` as arguments so Node tests can pass fakes.
 import { capHistory, scrubErased } from "../src/history.js";
-import { isErased } from "../src/records.js";
+import { isErased, validateRecord } from "../src/records.js";
 
 // not "steblo": the private app used that name on steblo.lll.mk with other stores, and its data must stay untouched there
 export const DB_NAME = "steblo-oss";
+// the name this app used before it got its own: people who started a tree under it keep it (see adoptLegacy)
+export const LEGACY_DB_NAME = "steblo";
 export const SCHEMA_VERSION = 1;
 export const LOCK_NAME = "steblo-writer";
 export const MAX_HISTORY_BYTES = 20 * 1024 * 1024;
@@ -96,6 +98,56 @@ function upgrade(db, event, migrations, version) {
   return true;
 }
 
+/**
+ * A tree saved under the old database name is copied into this one, once, when this one is empty. The old
+ * database is only read, never changed or deleted. Anything that does not look exactly like this app's own
+ * stores (the private app used the same name with other stores) is left alone. Never throws.
+ */
+async function adoptLegacy(indexedDB, db) {
+  let old = null;
+  try {
+    if (typeof indexedDB.databases !== "function") return false;
+    const mine = await new Promise((resolve, reject) => {
+      const tx = db.transaction(["records"], "readonly");
+      const request = tx.objectStore("records").count();
+      request.onsuccess = () => resolve(request.result);
+      tx.onerror = () => reject(tx.error);
+    });
+    if (mine > 0) return false;
+    const listed = (await indexedDB.databases()).find(d => d.name === LEGACY_DB_NAME);
+    if (!listed || listed.version !== SCHEMA_VERSION) return false;
+    old = await new Promise((resolve, reject) => {
+      const request = indexedDB.open(LEGACY_DB_NAME); // no version: it exists, so no upgrade runs
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("blocked"));
+    });
+    const names = [...old.objectStoreNames].filter(n => n !== "snapshot").sort();
+    if (names.join(",") !== [...STORES].sort().join(",")) return false;
+    const raw = await new Promise((resolve, reject) => {
+      const tx = old.transaction(STORES, "readonly");
+      tx.onerror = () => reject(tx.error);
+      readAll(tx, STORES, resolve);
+    });
+    const records = raw.records || [];
+    if (records.length === 0) return false;
+    for (const [id, record] of records) if (validateRecord(id, record).record === null) return false;
+    const history = raw.history || [];
+    if (!history.every(g => g !== null && typeof g === "object")) return false;
+    const meta = (raw.meta || []).filter(([key]) => META_KEYS.includes(key));
+    await inTransaction(db, STORES, "readwrite", tx => {
+      for (const [id, record] of records) tx.objectStore("records").put(record, id);
+      for (const group of history) tx.objectStore("history").add(group);
+      for (const [key, value] of meta) tx.objectStore("meta").put(value, key);
+    });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    old?.close();
+  }
+}
+
 export async function openStorage(indexedDB, locks, { version = SCHEMA_VERSION, migrations = {} } = {}) {
   let release = null;
   if (locks) {
@@ -125,6 +177,7 @@ export async function openStorage(indexedDB, locks, { version = SCHEMA_VERSION, 
     throw err instanceof StorageError ? err : new StorageError("failed", "could not open the database", err);
   }
   db.onversionchange = () => db.close();
+  await adoptLegacy(indexedDB, db);
 
   // A good start on the new version: the snapshot has done its job.
   if (!upgraded && db.objectStoreNames.contains("snapshot")) {

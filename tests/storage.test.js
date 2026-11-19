@@ -221,3 +221,70 @@ test("start over: an empty state swaps in, keeps the name and settings, and the 
   assert.deepEqual(loaded.meta.settings, { lang: "mk", latin: true });
   assert.ok(!loaded.meta.lastBackup && !loaded.meta.thisIsMe);
 });
+
+// ---- a tree saved under the old database name "steblo" is copied into the new one, never changed or deleted
+function legacyDb(indexedDB, { extraStore = null, records = [[pid("a", 1), rec("Данило")]], meta = [["device", DEVICE], ["name", "Теодора"]] } = {}) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("steblo", 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("records");
+      db.createObjectStore("history", { autoIncrement: true });
+      db.createObjectStore("meta");
+      db.createObjectStore("snapshot");
+      if (extraStore) db.createObjectStore(extraStore);
+      const tx = request.transaction;
+      for (const [id, record] of records) tx.objectStore("records").put(record, id);
+      tx.objectStore("history").add(group("add", [pid("a", 1)]));
+      for (const [key, value] of meta) tx.objectStore("meta").put(value, key);
+    };
+    request.onsuccess = () => { request.result.close(); resolve(); };
+    request.onerror = () => reject(request.error);
+  });
+}
+const legacyCount = indexedDB => new Promise(resolve => {
+  const request = indexedDB.open("steblo");
+  request.onsuccess = () => {
+    const db = request.result;
+    const count = db.transaction(["records"], "readonly").objectStore("records").count();
+    count.onsuccess = () => { db.close(); resolve(count.result); };
+  };
+});
+
+test("a tree under the old database name is copied in once, and the old one stays", async () => {
+  const indexedDB = new IDBFactory();
+  await legacyDb(indexedDB);
+  const { storage } = await ready(indexedDB);
+  const state = await storage.load();
+  assert.equal(state.records.get(pid("a", 1)).f.g[0], "Данило");
+  assert.equal(state.meta.device, DEVICE);
+  assert.equal(state.meta.name, "Теодора");
+  assert.equal(state.history.length, 1);
+  assert.equal(await legacyCount(indexedDB), 1);
+});
+
+test("the old tree is not copied over a database that already has people", async () => {
+  const indexedDB = new IDBFactory();
+  const first = await ready(indexedDB);
+  await first.storage.commit(change([[pid("b", 1), rec("Миро")]], { device: pid("d", 2), last: [T0, 0] }));
+  await legacyDb(indexedDB);
+  const again = await ready(indexedDB);
+  const state = await again.storage.load();
+  assert.equal(state.records.has(pid("a", 1)), false);
+  assert.equal(state.records.has(pid("b", 1)), true);
+});
+
+test("a database called steblo with other stores is left alone", async () => {
+  const indexedDB = new IDBFactory();
+  await legacyDb(indexedDB, { extraStore: "documents" });
+  const { storage } = await ready(indexedDB);
+  assert.equal((await storage.load()).records.size, 0);
+  assert.equal(await legacyCount(indexedDB), 1);
+});
+
+test("old records that do not look like this app's are not copied", async () => {
+  const indexedDB = new IDBFactory();
+  await legacyDb(indexedDB, { records: [[pid("a", 1), { kind: "person", f: "nonsense" }]] });
+  const { storage } = await ready(indexedDB);
+  assert.equal((await storage.load()).records.size, 0);
+});
