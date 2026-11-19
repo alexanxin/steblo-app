@@ -286,7 +286,7 @@ export function createForms(ctx) {
         return null;
       } catch (err) {
         if (err.code === "choose") return null; // the parent is asked for after the person is picked
-        return err.code === "refused" ? t("error.refused") : err.code === "state" ? t("link.cannot") : t("error.invalid");
+        return err.code === "refused" ? t("error.refused") : err.code === "state" ? (err.field === "parents" ? t("link.twoParents") : err.field === "ancestor" ? t("link.ancestor") : t("link.cannot")) : t("error.invalid");
       }
     };
     const check = other => {
