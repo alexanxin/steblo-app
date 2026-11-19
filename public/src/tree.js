@@ -11,7 +11,7 @@ import { sortYear } from "./dates.js";
 const HEX16 = /^[0-9a-f]{16}$/;
 const PERSON_FIELDS = ["g", "s", "bs", "sx", "bd", "bp", "dd", "dp", "dc", "nt"];
 const PARTNER_FIELDS = ["md", "mp", "en", "ed"];
-const RELATIONS = ["parent", "child", "sibling", "partner"];
+const RELATIONS = ["parent", "child", "sibling", "partner", "stepparent"];
 
 const fail = (message, code = "refused", field) => Object.assign(new Error(message), { code, field });
 const invalid = (key, why) => fail(`invalid ${key}${why ? `: ${why}` : ""}`, "invalid", key);
@@ -122,6 +122,29 @@ function buildView(a) {
     .slice(1);
 
   return { people, deleted, merged, parentLinks, partnerLinks, families, notSame: a.notSamePairs, attention: { manyParents, loops, partlyErased, separate } };
+}
+
+/**
+ * The stepparents of a person in a view: partners of one of their parents who are not parents of
+ * theirs. A stepparent is not a kind of link; it is read off the parent and partner links (ADR 0001).
+ */
+export function stepparentsOf(view, id) {
+  const parents = view.parentLinks.filter(l => l.child === id).map(l => l.parent);
+  const own = new Set(parents);
+  const out = [];
+  for (const link of view.partnerLinks) {
+    for (const [mine, theirs] of [[link.a, link.b], [link.b, link.a]]) {
+      if (own.has(mine) && !own.has(theirs) && theirs !== id && view.people.has(theirs) && !out.includes(theirs)) out.push(theirs);
+    }
+  }
+  return out.sort();
+}
+
+/** How `b` is a stepparent of `a`: "stepmother", "stepfather", "stepparent" (sex not known), or null if not. */
+export function stepLabel(view, a, b) {
+  if (!stepparentsOf(view, a).includes(b)) return null;
+  const sex = view.people.get(b)?.f.sx;
+  return sex === "F" ? "stepmother" : sex === "M" ? "stepfather" : "stepparent";
 }
 
 /** A visible person with no fields set besides `del`. */
@@ -274,6 +297,59 @@ export function createTree({ device, name = "", records = new Map(), clock, now 
     return d.finish(people);
   }
 
+  /**
+   * Which parent of `target` a new stepparent partners with: the named one (it must be a parent), the only
+   * parent, the one whose sex differs from the stepparent's if just one does. No parents gives null (a nameless
+   * parent is made). Anything else throws "choose" so the screen can ask.
+   */
+  function parentForStep(a, parents, sex, ofParent) {
+    if (ofParent !== undefined) {
+      const named = typeof ofParent === "string" ? a.find(ofParent) : undefined;
+      if (!named || !parents.includes(named)) throw fail("ofParent must be a parent of that person", "invalid", "ofParent");
+      return named;
+    }
+    if (parents.length === 0) return null;
+    if (parents.length === 1) return parents[0];
+    const differ = parents.filter(pid => { const x = a.setOf(pid)?.f.sx?.[0]; return (x === "M" || x === "F") && (sex === "M" || sex === "F") && x !== sex; });
+    if (differ.length === 1) return differ[0];
+    throw fail("choose which parent", "choose", "ofParent");
+  }
+
+  /** y becomes the partner of one of x's parents (see parentForStep); y must not be x or one of x's parents. */
+  function linkStepparent(x, y, ofParent) {
+    const a = analysis();
+    const person = requirePerson(a, x, ["visible"], "first person");
+    const step = requirePerson(a, y, ["visible"], "second person");
+    if (person.id === step.id) throw fail("a person can't be linked to themselves", "invalid");
+    const live = a.liveLinks();
+    const parents = live.parentsOf.get(person.id) ?? [];
+    if (parents.includes(step.id)) throw fail("that person is already a parent", "state");
+    const partnerKey = (p, q) => (p < q ? `u:${p}:${q}` : `u:${q}:${p}`);
+    const isLive = p => { const set = a.links.get(partnerKey(p, step.id)); return !!set && !set.deleted; };
+    // already a partner of one of the parents, and no parent was named: nothing to do
+    if (ofParent === undefined && parents.some(isLive)) return nothing();
+    const parent = parentForStep(a, parents, step.f.sx?.[0], ofParent);
+    if (parent !== null) {
+      const existing = a.links.get(partnerKey(parent, step.id));
+      if (existing && !existing.deleted) return nothing();
+      if (existing) {
+        const restore = draft("restore");
+        for (const rid of existing.ids) restore.edit(rid, "del", false, existing.f.del);
+        return restore.finish([parent, step.id]);
+      }
+    }
+    const d = draft("add");
+    let anchor = parent;
+    if (anchor === null) {
+      anchor = freshId();
+      d.create(anchor, { del: false });
+      d.create(linkId("parent", anchor, person.id), { del: false });
+    }
+    d.create(linkId("partner", anchor, step.id), { del: false });
+    const people = [person.id, step.id, anchor];
+    return d.finish(people);
+  }
+
   const tree = {
     get device() { return device; },
     get name() { return deviceName; },
@@ -307,13 +383,15 @@ export function createTree({ device, name = "", records = new Map(), clock, now 
       return d.finish([id]);
     },
 
-    addRelative(id, relation, fields, { otherParent } = {}) {
+    addRelative(id, relation, fields, { otherParent, ofParent } = {}) {
       if (!RELATIONS.includes(relation)) throw fail(`unknown relation: ${relation}`, "invalid", "relation");
       const f = checked("person", fields, PERSON_FIELDS);
       const a = analysis();
       const target = requirePerson(a, id);
       const parents = a.liveLinks().parentsOf.get(target.id) ?? [];
       let other = null;
+      if (ofParent !== undefined && relation !== "stepparent") throw fail("ofParent only goes with a stepparent", "invalid", "ofParent");
+      const stepOf = relation === "stepparent" ? parentForStep(a, parents, f.sx ?? undefined, ofParent) : undefined;
       if (otherParent !== undefined) {
         if (relation !== "child") throw fail("otherParent only goes with a child", "invalid", "otherParent");
         other = requirePerson(a, otherParent, ["visible"], "otherParent");
@@ -356,7 +434,17 @@ export function createTree({ device, name = "", records = new Map(), clock, now 
         link("parent", target.id, newOne);
         if (other) { link("parent", other.id, newOne); people.push(other.id); }
       } else if (relation === "partner") link("partner", target.id, newOne);
-      else if (parents.length === 0) {
+      else if (relation === "stepparent") {
+        // The partner of one of the person's parents; never a parent of the person.
+        let anchor = stepOf;
+        if (anchor === null) {
+          anchor = freshId(taken);
+          d.create(anchor, { del: false });
+          link("parent", anchor, target.id);
+        }
+        link("partner", anchor, newOne);
+        people.push(anchor);
+      } else if (parents.length === 0) {
         // Brothers and sisters share a parent. With none on record, one nameless parent stands in for both.
         const placeholder = freshId(taken);
         d.create(placeholder, { del: false });
@@ -443,10 +531,12 @@ export function createTree({ device, name = "", records = new Map(), clock, now 
 
     /**
      * Link two people who are already in the tree: kind "parent" (a is b's parent) or "partner".
-     * Linking what is already linked changes nothing; a hidden link comes back (story 76).
+     * Kind "stepparent": y is a stepparent of x; see linkStepparent. Options: { ofParent }.
+   * Linking what is already linked changes nothing; a hidden link comes back (story 76).
      */
-    link(kind, x, y) {
+    link(kind, x, y, { ofParent } = {}) {
       if (kind === "sibling") return linkSiblings(x, y);
+      if (kind === "stepparent") return linkStepparent(x, y, ofParent);
       if (kind !== "parent" && kind !== "partner") throw fail(`no such link kind: ${kind}`, "invalid", "kind");
       const a = analysis();
       const first = requirePerson(a, x, ["visible"], "first person");

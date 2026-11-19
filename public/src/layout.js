@@ -115,36 +115,70 @@ function engine(view, { whole, up = 0, down = 0 }) {
   };
 
   // ---------- ancestors: each couple sits so the child's x falls in the gap between the two parent cards
-  function measureUp(id, gen, path) {
-    const key = `${id}|${gen}`;
+  // The other partners of an ancestor (not the child's two parents, not the people below): drawn beside them on the
+  // hourglass, with a partner line and no line down. `pair` is the child's parents; the focus itself has none.
+  const stepsOf = (id, pair, path) => {
+    const out = [];
+    if (!pair) return out;
+    for (const f of partnerFams.get(id) || []) {
+      const q = f.partners.find(p => p !== id);
+      if (q !== undefined && visible(q) && !pair.includes(q) && !path.has(q) && !out.some(o => o.q === q)) out.push({ q, f });
+    }
+    return out;
+  };
+  // the left parent of a couple puts them on the left, everyone else on the right: the two parents stay adjacent
+  const stepSide = (id, pair) => (pair.length === 2 && pair[0] === id ? -1 : 1);
+  const STEP = CARD_W + COUPLE_GAP;
+
+  function measureUp(id, gen, path, pair = null) {
+    const key = `${id}|${gen}|${pair ? pair.join(",") : ""}`;
     if (!loops && upCache.has(key)) return upCache.get(key);
     let r = { L: HALF, R: HALF };
     const f = gen < depthUp ? parentsOfId(id, path) : null;
     if (f) {
       path.add(id);
       if (f.b !== undefined) {
-        const a = measureUp(f.a, gen + 1, path);
-        const b = measureUp(f.b, gen + 1, path);
+        const a = measureUp(f.a, gen + 1, path, [f.a, f.b]);
+        const b = measureUp(f.b, gen + 1, path, [f.a, f.b]);
         r = { L: Math.max(HALF, COUPLE_GAP / 2 + a.L + a.R), R: Math.max(HALF, COUPLE_GAP / 2 + b.L + b.R) };
       } else {
-        const one = measureUp(f.a, gen + 1, path);
+        const one = measureUp(f.a, gen + 1, path, [f.a]);
         r = { L: Math.max(HALF, one.L), R: Math.max(HALF, one.R) };
       }
       path.delete(id);
+    }
+    const steps = stepsOf(id, pair, path);
+    if (steps.length) {
+      const reach = HALF + steps.length * STEP;
+      r = stepSide(id, pair) < 0 ? { L: Math.max(r.L, reach), R: r.R } : { L: r.L, R: Math.max(r.R, reach) };
     }
     if (!loops) upCache.set(key, r);
     return r;
   }
 
-  function placeUp(id, gen, x, out, path) {
+  function placeSteps(id, x, y, pair, out, path) {
+    const side = stepSide(id, pair);
+    let from = x;
+    for (const { q, f } of stepsOf(id, pair, path)) {
+      if (out.nodes.some(n => n.id === q)) continue;
+      const sx = from + side * STEP;
+      out.nodes.push({ id: q, x: sx, y, kind: "spouse" });
+      out.edges.push({ cls: "marriage", d: side > 0 ? `M${from + HALF},${y}H${sx - HALF}` : `M${sx + HALF},${y}H${from - HALF}` });
+      const text = yearText(f);
+      if (text) out.chips.push({ x: (from + sx) / 2, y: y + CARD_H / 2 + 20, text });
+      from = sx;
+    }
+  }
+
+  function placeUp(id, gen, x, out, path, pair = null) {
     const f = gen < depthUp ? parentsOfId(id, path) : null;
     if (!f) return;
     const y = -gen * ROW_H;
     const py = y - ROW_H;
     path.add(id);
     if (f.b !== undefined) {
-      const a = measureUp(f.a, gen + 1, path);
-      const b = measureUp(f.b, gen + 1, path);
+      const a = measureUp(f.a, gen + 1, path, [f.a, f.b]);
+      const b = measureUp(f.b, gen + 1, path, [f.a, f.b]);
       const fx = x - COUPLE_GAP / 2 - a.R;
       const mx = x + COUPLE_GAP / 2 + b.L;
       out.nodes.push({ id: f.a, x: fx, y: py, kind: "" });
@@ -154,12 +188,15 @@ function engine(view, { whole, up = 0, down = 0 }) {
       out.vertices.push([x, py]);
       const text = yearText(f.family);
       if (text) out.chips.push({ x, y: py + ROW_H / 2, text }); // sits on the line down to the child
-      placeUp(f.a, gen + 1, fx, out, path);
-      placeUp(f.b, gen + 1, mx, out, path);
+      placeSteps(f.a, fx, py, [f.a, f.b], out, path);
+      placeSteps(f.b, mx, py, [f.a, f.b], out, path);
+      placeUp(f.a, gen + 1, fx, out, path, [f.a, f.b]);
+      placeUp(f.b, gen + 1, mx, out, path, [f.a, f.b]);
     } else {
       out.nodes.push({ id: f.a, x, y: py, kind: "" });
       out.edges.push({ cls: "", d: `M${x},${py + CARD_H / 2}V${y - CARD_H / 2}` });
-      placeUp(f.a, gen + 1, x, out, path);
+      placeSteps(f.a, x, py, [f.a], out, path);
+      placeUp(f.a, gen + 1, x, out, path, [f.a]);
     }
     path.delete(id);
     out.vertices.push([x, y - CARD_H / 2]);
