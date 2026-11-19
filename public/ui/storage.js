@@ -98,22 +98,21 @@ function upgrade(db, event, migrations, version) {
   return true;
 }
 
+const ADOPTED_KEY = "steblo-old-database-copied";
+const adoptedBefore = () => { try { return globalThis.localStorage?.getItem(ADOPTED_KEY) === "1"; } catch { return false; } };
+const markAdopted = () => { try { globalThis.localStorage?.setItem(ADOPTED_KEY, "1"); } catch { /* private mode: it just checks again next time */ } };
+
 /**
- * A tree saved under the old database name is copied into this one, once, when this one is empty. The old
- * database is only read, never changed or deleted. Anything that does not look exactly like this app's own
- * stores (the private app used the same name with other stores) is left alone. Never throws.
+ * A tree saved under the old database name is merged into this one, once: every record this database does not
+ * have yet is copied (people are never overwritten), and meta values it lacks. History comes along only when this
+ * database had no people. The old database is only read, never changed or deleted. Anything that does not look
+ * exactly like this app's own stores (the private app used the same name with other stores) is left alone.
+ * Never throws.
  */
 async function adoptLegacy(indexedDB, db) {
   let old = null;
   try {
-    if (typeof indexedDB.databases !== "function") return false;
-    const mine = await new Promise((resolve, reject) => {
-      const tx = db.transaction(["records"], "readonly");
-      const request = tx.objectStore("records").count();
-      request.onsuccess = () => resolve(request.result);
-      tx.onerror = () => reject(tx.error);
-    });
-    if (mine > 0) return false;
+    if (adoptedBefore() || typeof indexedDB.databases !== "function") return false;
     const listed = (await indexedDB.databases()).find(d => d.name === LEGACY_DB_NAME);
     if (!listed || listed.version !== SCHEMA_VERSION) return false;
     old = await new Promise((resolve, reject) => {
@@ -124,22 +123,28 @@ async function adoptLegacy(indexedDB, db) {
     });
     const names = [...old.objectStoreNames].filter(n => n !== "snapshot").sort();
     if (names.join(",") !== [...STORES].sort().join(",")) return false;
-    const raw = await new Promise((resolve, reject) => {
-      const tx = old.transaction(STORES, "readonly");
+    const read = (handle, mode = "readonly") => new Promise((resolve, reject) => {
+      const tx = handle.transaction(STORES, mode);
       tx.onerror = () => reject(tx.error);
       readAll(tx, STORES, resolve);
     });
-    const records = raw.records || [];
+    const theirs = await read(old);
+    const records = theirs.records || [];
     if (records.length === 0) return false;
     for (const [id, record] of records) if (validateRecord(id, record).record === null) return false;
-    const history = raw.history || [];
+    const history = theirs.history || [];
     if (!history.every(g => g !== null && typeof g === "object")) return false;
-    const meta = (raw.meta || []).filter(([key]) => META_KEYS.includes(key));
+    const mine = await read(db);
+    const have = new Set((mine.records || []).map(([id]) => id));
+    const haveMeta = new Set((mine.meta || []).map(([key]) => key));
+    const fresh = have.size === 0;
+    const meta = (theirs.meta || []).filter(([key]) => META_KEYS.includes(key) && !haveMeta.has(key));
     await inTransaction(db, STORES, "readwrite", tx => {
-      for (const [id, record] of records) tx.objectStore("records").put(record, id);
-      for (const group of history) tx.objectStore("history").add(group);
+      for (const [id, record] of records) if (!have.has(id)) tx.objectStore("records").put(record, id);
+      if (fresh) for (const group of history) tx.objectStore("history").add(group);
       for (const [key, value] of meta) tx.objectStore("meta").put(value, key);
     });
+    markAdopted();
     return true;
   } catch {
     return false;
