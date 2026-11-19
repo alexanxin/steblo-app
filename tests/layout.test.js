@@ -209,3 +209,30 @@ test("stepparents do not make wide trees overlap, and a stepparent's own parents
   assert.equal(byId(layout).has(adamsMum), false);
   noOverlap(layout);
 });
+
+test("whole tree: a partner from another line also gets a card beside the family, only when asked", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило", s: "Новаков", sx: "M" });
+  const teodora = h.addRel(danilo, "partner", { g: "Теодора", sx: "F" });
+  const miro = h.addRel(danilo, "child", { g: "Миро", sx: "M" }, { otherParent: teodora });
+  const lea = h.addRel(miro, "partner", { g: "Леа", sx: "F" });
+  const adam = h.addRel(miro, "child", { g: "Адам", sx: "M" }, { otherParent: lea });
+  h.addRel(lea, "parent", { g: "Ѓеко", sx: "M" });
+  const view = h.tree.view();
+  const cards = (layout, id) => layout.nodes.filter(n => n.id === id);
+  assert.equal(cards(layoutForest(view), lea).length, 1);
+  const joined = layoutForest(view, { joinMarriages: true });
+  assert.equal(cards(joined, lea).length, 2);
+  const own = cards(joined, lea).find(n => n.kind === "");
+  const copy = cards(joined, lea).find(n => n.kind === "spouse");
+  assert.ok(own && copy);
+  const m = cards(joined, miro)[0];
+  assert.equal(copy.y, m.y);
+  assert.equal(copy.x > m.x + CARD_W, true);
+  assert.ok(joined.edges.some(e => e.cls === "marriage" && e.d === `M${m.x + CARD_W / 2},${m.y}H${copy.x - CARD_W / 2}`));
+  assert.equal(cards(joined, adam).length, 1);
+  noOverlap(joined);
+  // a marriage inside one line, or to someone with no parents, needs no copy
+  const { view: plain } = family();
+  assert.equal(layoutForest(plain, { joinMarriages: true }).nodes.length, layoutForest(plain).nodes.length);
+});

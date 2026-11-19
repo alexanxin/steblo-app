@@ -55,6 +55,7 @@ const S = {
   installPrompt: null,
 };
 if (!["all", "both", "up", "down"].includes(S.mode)) S.mode = "both";
+S.join = pref.get("join", false) === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.installPrompt = e; });
 
 // ---------- the context every screen gets
@@ -260,7 +261,7 @@ function infoFor(id) {
 
 function makeLayout() {
   const view = S.tree.view();
-  if (S.mode === "all") return layoutForest(view);
+  if (S.mode === "all") return layoutForest(view, { joinMarriages: S.join });
   const focus = S.focus;
   return layoutHourglass(view, focus, { up: S.mode === "down" ? 0 : S.up, down: S.mode === "up" ? 0 : S.down });
 }
@@ -469,6 +470,9 @@ function syncControls() {
   $("#val-up").textContent = String(S.up);
   $("#val-down").textContent = String(S.down);
   for (const n of $$(".param.depth")) n.hidden = S.mode === "all";
+  $("#btn-join").hidden = S.mode !== "all";
+  $("#btn-join").classList.toggle("is-active", S.join);
+  $("#btn-join").setAttribute("aria-pressed", String(S.join));
   for (const b of $$(".step")) {
     const v = S[b.dataset.step] + Number(b.dataset.delta);
     b.disabled = v < 0 || v > MAX_DEPTH;
@@ -484,6 +488,7 @@ function syncControls() {
   }
 }
 for (const b of $$(".tile[data-mode]")) b.addEventListener("click", () => { if (b.dataset.mode !== S.mode) setMode(b.dataset.mode); });
+$("#btn-join").addEventListener("click", () => { S.join = !S.join; pref.set("join", S.join); syncControls(); redraw(); });
 $("#btn-fit").addEventListener("click", () => S.canvas.fit());
 for (const b of $$(".step")) {
   b.addEventListener("click", () => {

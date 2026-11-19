@@ -61,7 +61,7 @@ function indexOf(view) {
     const family = fams.find(f => anchors.get(f) !== id && view.people.has(anchors.get(f)));
     if (family) hosted.set(id, anchors.get(family));
   }
-  const result = { ownFam, partnerFams, anchorFams, hosted, loops: view.attention.loops.length > 0 };
+  const result = { ownFam, partnerFams, anchorFams, anchors, hosted, loops: view.attention.loops.length > 0 };
   indexes.set(view, result);
   return result;
 }
@@ -97,8 +97,8 @@ function bounds(nodes) {
 }
 
 /** One layout run: `whole` for the forest, else an hourglass with `up` and `down` generations. */
-function engine(view, { whole, up = 0, down = 0 }) {
-  const { ownFam, partnerFams, anchorFams, hosted, loops } = indexOf(view);
+function engine(view, { whole, up = 0, down = 0, ghosts = false }) {
+  const { ownFam, partnerFams, anchorFams, anchors, hosted, loops } = indexOf(view);
   const visible = id => view.people.has(id);
   const depthUp = up;
   const depthDown = whole ? Infinity : down;
@@ -106,6 +106,16 @@ function engine(view, { whole, up = 0, down = 0 }) {
   const downCache = new Map();
   const spouseFamsOf = id => (partnerFams.get(id) || []).filter(f => f.partners.some(p => p !== id && visible(p)));
   const childFams = id => (whole ? anchorFams.get(id) || [] : partnerFams.get(id) || []);
+  // whole tree with joined marriages: a partner drawn under their own parents also gets a card beside the
+  // partner whose card carries the family
+  const ghostFams = new Map();
+  if (whole && ghosts) {
+    for (const family of view.families) {
+      const other = family.partners.find(p => p !== anchors.get(family));
+      if (other === undefined || !visible(other) || !ownFam.has(other)) continue;
+      (ghostFams.get(anchors.get(family)) ?? ghostFams.set(anchors.get(family), []).get(anchors.get(family))).push(family);
+    }
+  }
   const kidsOf = (id, path) => childFams(id).flatMap(f => f.children).filter(c => visible(c) && !path.has(c));
   const parentsOfId = (id, path) => {
     const f = ownFam.get(id);
@@ -205,7 +215,7 @@ function engine(view, { whole, up = 0, down = 0 }) {
   // ---------- descendants, packed by their contours (tidy tree): for each generation below a person,
   // how far the subtree reaches left (L[d]) and right (R[d]). Siblings slide together until some
   // generation would touch, so a short branch tucks in beside a deep one. kx: children's x relative to the person.
-  const spouseRowRight = id => (whole ? HALF : HALF + spouseFamsOf(id).length * (CARD_W + COUPLE_GAP));
+  const spouseRowRight = id => HALF + (whole ? (ghostFams.get(id) || []).length : spouseFamsOf(id).length) * (CARD_W + COUPLE_GAP);
 
   function shapeDown(id, gen, path) {
     const key = `${id}|${gen}`;
@@ -252,35 +262,31 @@ function engine(view, { whole, up = 0, down = 0 }) {
     const withKids = new Set(childFams(id));
     const groups = [];
     path.add(id);
-    if (whole) {
-      for (const f of childFams(id)) groups.push({ f, from: [x, y + CARD_H / 2], xs: [] });
-    } else {
-      let slot = 0;
-      for (const f of spouseFamsOf(id)) {
-        const sp = f.partners.find(p => p !== id && visible(p));
-        slot += 1;
-        const sx = x + slot * (CARD_W + COUPLE_GAP);
-        if (!path.has(sp)) out.nodes.push({ id: sp, x: sx, y, kind: "spouse" });
-        const gx = sx - HALF - COUPLE_GAP / 2;
-        if (slot === 1) {
-          out.edges.push({ cls: "marriage", d: `M${x + HALF},${y}H${sx - HALF}` });
-        } else {
-          // later partners: a dashed bridge over the cards between, from the top-right corners so it
-          // cannot pass for the line to the parents
-          const top = y - CARD_H / 2;
-          const lift = 16 + 7 * (slot - 2);
-          const x1 = x + HALF - 22;
-          const x2 = sx + HALF - 22;
-          out.edges.push({ cls: "marriage later", d: `M${x1},${top}V${top - lift}H${x2}V${top}` });
-          out.vertices.push([x1, top], [x2, top]);
-        }
-        const text = yearText(f);
-        if (text) out.chips.push({ x: gx, y: y + CARD_H / 2 + 20, text });
-        groups.push({ f, from: [gx, y], xs: [] });
+    let slot = 0;
+    for (const f of whole ? ghostFams.get(id) || [] : spouseFamsOf(id)) {
+      const sp = f.partners.find(p => p !== id && visible(p));
+      slot += 1;
+      const sx = x + slot * (CARD_W + COUPLE_GAP);
+      if (!path.has(sp)) out.nodes.push({ id: sp, x: sx, y, kind: "spouse" });
+      const gx = sx - HALF - COUPLE_GAP / 2;
+      if (slot === 1) {
+        out.edges.push({ cls: "marriage", d: `M${x + HALF},${y}H${sx - HALF}` });
+      } else {
+        // later partners: a dashed bridge over the cards between, from the top-right corners so it
+        // cannot pass for the line to the parents
+        const top = y - CARD_H / 2;
+        const lift = 16 + 7 * (slot - 2);
+        const x1 = x + HALF - 22;
+        const x2 = sx + HALF - 22;
+        out.edges.push({ cls: "marriage later", d: `M${x1},${top}V${top - lift}H${x2}V${top}` });
+        out.vertices.push([x1, top], [x2, top]);
       }
-      // a single parent with children and no partner card
-      for (const f of withKids) if (!groups.some(g => g.f === f)) groups.push({ f, from: [x, y + CARD_H / 2], xs: [] });
+      const text = yearText(f);
+      if (text) out.chips.push({ x: gx, y: y + CARD_H / 2 + 20, text });
+      groups.push({ f, from: [gx, y], xs: [] });
     }
+    // a single parent with children and no partner card
+    for (const f of withKids) if (!groups.some(g => g.f === f)) groups.push({ f, from: [x, y + CARD_H / 2], xs: [] });
     if (gen < depthDown) {
       // the same order shapeDown used: families as childFams lists them, so kx[i] belongs to kids[i]
       const kids = childFams(id).flatMap(f => {
@@ -337,13 +343,14 @@ export function layoutHourglass(view, focusId, { up = 3, down = 2 } = {}) {
 /**
  * Every family line (lineage) drawn down from its oldest ancestor, side by side on shelves, biggest first,
  * wrapped to a width that keeps the whole roughly screen-shaped. Partners with no parents of their own
- * have no card: they are a line on the anchor's card (`host`).
+ * have no card: they are a line on the anchor's card (`host`). With `joinMarriages`, a partner who is drawn under
+ * their own parents is also drawn beside the partner whose card carries the family (`kind: "spouse"`, marriage line).
  */
-export function layoutForest(view) {
-  const { ownFam, anchorFams, hosted } = indexOf(view);
+export function layoutForest(view, { joinMarriages = false } = {}) {
+  const { ownFam, anchorFams, anchors, hosted } = indexOf(view);
   const out = empty();
   out.host = new Map(hosted);
-  const e = engine(view, { whole: true });
+  const e = engine(view, { whole: true, ghosts: joinMarriages });
 
   // roots: people with no parents who are not a married-in partner
   const roots = [];
