@@ -88,6 +88,7 @@ h3 { font: 700 17px/1.3 var(--f-head); }
 .card p { color: var(--c-muted); margin-top: 6px; }
 .steps, .features, .log { display: grid; gap: 12px; }
 .log { list-style: none; padding: 0; }
+.log > li[hidden] { display: none; }
 .log time { display: block; color: var(--c-lime); font: 700 12px var(--f-mono); letter-spacing: 0.06em; margin-bottom: 4px; }
 .num { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-bottom: 10px; border-radius: 50%; border: 1px solid var(--c-lime-edge); background: var(--c-lime-tint); color: var(--c-lime); font: 700 15px var(--f-mono); }
 .ticks { display: grid; gap: 8px; margin: 12px 0 14px; }

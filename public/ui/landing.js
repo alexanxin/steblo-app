@@ -61,8 +61,20 @@ async function main() {
 
   const meta = $('meta[name="description"]');
   const phone = $("#phone");
+  // What's new: the latest three show, the rest (still in the page) open from the button
+  const logItems = $$("#changelog-list > li");
+  const logMore = $("#log-more");
+  let logAll = false;
+  function syncLog() {
+    logItems.forEach((li, i) => { li.hidden = !logAll && i >= 3; });
+    logMore.hidden = logItems.length <= 3;
+    logMore.textContent = i18n.t(logAll ? "landing.changelog.fewer" : "landing.changelog.more");
+    logMore.setAttribute("aria-expanded", String(logAll));
+  }
+  logMore.addEventListener("click", () => { logAll = !logAll; syncLog(); });
   function render() {
     i18n.apply(document);
+    syncLog();
     document.title = i18n.t("landing.docTitle");
     meta.setAttribute("content", i18n.t("landing.description"));
     phone.replaceChildren(sampleTree(i18n));
