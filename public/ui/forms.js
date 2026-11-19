@@ -30,6 +30,7 @@ export function createForms(ctx) {
     if (err?.code === "state") return t("error.state");
     if (err?.code === "missing") return t("error.missing");
     if (err?.code === "refused") return t("error.refused");
+    if (err?.code === "choose") return t("error.choose");
     return t("error.generic");
   };
 
@@ -146,7 +147,8 @@ export function createForms(ctx) {
     });
   }
 
-  function addRelative(id, relation) {
+  /** `sex` ("F" or "M") is only for a stepparent: the menu's Stepmother and Stepfather. */
+  function addRelative(id, relation, sex = "") {
     closeMenu();
     const target = valuesOf(id);
     const view = ctx.view;
@@ -154,24 +156,34 @@ export function createForms(ctx) {
     const otherParent = relation === "child" && partners.length > 0
       ? select(["", ...partners], partners[0], v => (v ? ctx.name(v) : t("form.otherParentNone")))
       : null;
+    // a stepparent is the partner of one of the parents: with two, the form asks which (the one of the other sex is preselected)
+    const parentIds = relation === "stepparent" ? view.parentLinks.filter(l => l.child === id).map(l => l.parent) : [];
+    const sexOf = pid => view.people.get(pid)?.f.sx;
+    const differing = parentIds.filter(pid => (sexOf(pid) === "M" || sexOf(pid) === "F") && sexOf(pid) !== sex);
+    const stepOf = parentIds.length > 1
+      ? select(["", ...parentIds], differing.length === 1 ? differing[0] : "", v => (v ? ctx.name(v) : t("form.stepOfPick")))
+      : null;
     const marriage = relation === "partner" ? dateField("marriage.date", null) : null;
     const marriagePlace = relation === "partner" ? text("", { maxlength: 120 }) : null;
     const ended = relation === "partner" ? h("input", { type: "checkbox" }) : null;
     const extra = [];
     if (otherParent) extra.push(field("form.otherParent", otherParent));
+    if (stepOf) extra.push(field("form.stepOf", stepOf));
     if (marriage) extra.push(h("h2", { class: "form-sub" }, t("marriage.title")), marriage.node, field("marriage.place", marriagePlace), h("label", { class: "check" }, ended, h("span", null, t("marriage.ended"))));
     // the family surname follows the new person's sex; a partner brings their own
     const base = relation === "partner" || !target.s ? null : baseSurname(target.s);
     personForm({
-      title: t(`form.add.${relation}`, { name: ctx.name(id) }),
+      title: relation === "stepparent" && sex ? t(sex === "F" ? "form.add.stepmother" : "form.add.stepfather", { name: ctx.name(id) }) : t(`form.add.${relation}`, { name: ctx.name(id) }),
       prefillSurname: base,
-      sexHint: relation === "partner" && (target.sx === "M" || target.sx === "F") ? (target.sx === "M" ? "F" : "M") : "",
+      sexHint: relation === "stepparent" ? sex : relation === "partner" && (target.sx === "M" || target.sx === "F") ? (target.sx === "M" ? "F" : "M") : "",
       extra,
       submitLabel: t("common.add"),
       onSubmit: async fields => {
         for (const key of Object.keys(fields)) if (fields[key] === null) delete fields[key];
         const options = otherParent ? { otherParent: otherParent.value || undefined } : {};
         if (otherParent && !otherParent.value) delete options.otherParent;
+        if (stepOf) options.ofParent = stepOf.value || undefined;
+        if (stepOf && !stepOf.value) delete options.ofParent;
         const change = ctx.tree.addRelative(id, relation, fields, options);
         const created = [...change.puts.keys()].find(k => /^[0-9a-f]{16}$/.test(k) && !ctx.tree.records().has(k));
         let marriageFields = null;
@@ -248,15 +260,32 @@ export function createForms(ctx) {
     });
   }
 
+  /** A sheet that lists the parents of a person and resolves to the one picked, or null if it was closed. */
+  function chooseParent(id, step) {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = value => { if (done) return; done = true; resolve(value); };
+      const parentIds = ctx.view.parentLinks.filter(l => l.child === id).map(l => l.parent);
+      const list = h("div", { class: "pick-list" }, ...parentIds.map(pid => h("button", { class: "result", type: "button", on: { click: () => { finish(pid); ctx.closeSheet(false); } } },
+        h("span", { class: "rn" }, ctx.name(pid)), h("span", { class: "ry" }, ctx.info(pid).span))));
+      ctx.openSheet({
+        title: t("form.stepOfPick"),
+        body: h("div", { class: "edit" }, h("p", { class: "ask" }, t("link.chooseParent", { step: ctx.name(step), name: ctx.name(id) })), list),
+        foot: [btn(t("common.cancel"), () => ctx.closeSheet())],
+        onClose: () => finish(null),
+      });
+    });
+  }
+
   async function linkExisting(id, role) {
     closeMenu();
+    const build = (other, options) => (role === "parent" ? ctx.tree.link("parent", other, id) : role === "child" ? ctx.tree.link("parent", id, other) : ctx.tree.link(role, id, other, options));
     const dry = other => {
       try {
-        if (role === "parent") ctx.tree.link("parent", other, id);
-        else if (role === "child") ctx.tree.link("parent", id, other);
-        else ctx.tree.link(role, id, other);
+        build(other);
         return null;
       } catch (err) {
+        if (err.code === "choose") return null; // the parent is asked for after the person is picked
         return err.code === "refused" ? t("error.refused") : err.code === "state" ? t("link.cannot") : t("error.invalid");
       }
     };
@@ -264,13 +293,24 @@ export function createForms(ctx) {
       if (other === id) return t("link.self");
       const reason = dry(other);
       if (reason) return reason;
-      const change = role === "parent" ? ctx.tree.link("parent", other, id) : role === "child" ? ctx.tree.link("parent", id, other) : ctx.tree.link(role, id, other);
-      return change.puts.size === 0 ? t("link.already") : null;
+      try {
+        return build(other).puts.size === 0 ? t("link.already") : null;
+      } catch (err) {
+        return null;
+      }
     };
     const other = await pickPerson({ title: t(`link.pick.${role}`, { name: ctx.name(id) }), check });
     if (!other) return;
     try {
-      const change = role === "parent" ? ctx.tree.link("parent", other, id) : role === "child" ? ctx.tree.link("parent", id, other) : ctx.tree.link(role, id, other);
+      let change;
+      try {
+        change = build(other);
+      } catch (err) {
+        if (err.code !== "choose") throw err;
+        const parent = await chooseParent(id, other);
+        if (!parent) return;
+        change = build(other, { ofParent: parent });
+      }
       if (await ctx.act(change)) { ctx.show(id); ctx.notify(t("link.done", { a: ctx.name(other), b: ctx.name(id) })); }
     } catch (err) {
       ctx.notify(errorText(err), { kind: "error" });
@@ -366,13 +406,16 @@ export function createForms(ctx) {
       const full = parentIds.length >= 2 && !parentIds.some(pid => Object.keys(view.people.get(pid)?.f ?? {}).length === 0);
       rows.push(item(`‹ ${t("common.back")}`, back), h("div", { class: "ctx-sep" }),
         item(t("rel.parent"), () => addRelative(id, "parent")),
+        item(t("rel.stepmother"), () => addRelative(id, "stepparent", "F")),
+        item(t("rel.stepfather"), () => addRelative(id, "stepparent", "M")),
         item(t("rel.child"), () => addRelative(id, "child")),
         item(t("rel.partner"), () => addRelative(id, "partner")),
         item(t("rel.sibling"), () => addRelative(id, "sibling")));
-      if (full) rows[3].disabled = true;
+      if (full) rows[3].disabled = true; // the Parent item
     } else if (page === "link") {
       rows.push(item(`‹ ${t("common.back")}`, back), h("div", { class: "ctx-sep" }),
         item(t("link.asParent"), () => linkExisting(id, "parent")),
+        item(t("link.asStepparent"), () => linkExisting(id, "stepparent")),
         item(t("link.asChild"), () => linkExisting(id, "child")),
         item(t("link.asPartner"), () => linkExisting(id, "partner")),
         item(t("link.asSibling"), () => linkExisting(id, "sibling")));

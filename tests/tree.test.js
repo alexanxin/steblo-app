@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTree } from "../public/src/tree.js";
+import { createTree, stepparentsOf, stepLabel } from "../public/src/tree.js";
+import { exportGedcom, importGedcom } from "../public/src/gedcom.js";
 import { createClock, compareTimes } from "../public/src/clock.js";
 import { makeTree, pid, copyRecords, T0 } from "./fixtures/helpers.js";
 
@@ -639,4 +640,178 @@ test("a second parent skips a half-sibling who already has two parents", () => {
   assert.deepEqual(parentsOf(danilo), [mother, adam].sort());
   assert.deepEqual(parentsOf(ema), [mother, adam].sort());
   assert.deepEqual(parentsOf(lea), [mother, miro].sort());
+});
+
+// ---- stepmother and stepfather: a partner of one of the person's parents, never a parent of the person
+const parentsIn = (h, child) => h.tree.view().parentLinks.filter(l => l.child === child).map(l => l.parent).sort();
+const partnersIn = (h, id) => h.tree.view().partnerLinks.filter(l => l.a === id || l.b === id).map(l => (l.a === id ? l.b : l.a)).sort();
+const caught = fn => { try { fn(); } catch (err) { return err; } return null; };
+
+test("a stepmother becomes the partner of the father, not a parent of the child", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const father = h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const lea = h.addRel(danilo, "stepparent", { g: "Леа", sx: "F" });
+  assert.deepEqual(partnersIn(h, lea), [father]);
+  assert.deepEqual(partnersIn(h, mother), []);
+  assert.deepEqual(parentsIn(h, danilo), [father, mother].sort());
+  assert.equal(parentsIn(h, lea).length, 0);
+  assert.deepEqual(stepparentsOf(h.tree.view(), danilo), [lea]);
+});
+
+test("a stepfather goes to the mother", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  assert.deepEqual(partnersIn(h, adam), [mother]);
+});
+
+test("with one parent the stepparent goes to that parent", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  assert.deepEqual(partnersIn(h, adam), [mother]);
+  // the same sex as the only parent still works
+  const ema = h.addRel(danilo, "stepparent", { g: "Ема", sx: "F" });
+  assert.deepEqual(partnersIn(h, ema), [mother]);
+});
+
+test("with no parents a nameless parent is made and the stepparent is its partner", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const change = h.run(h.tree.addRelative(danilo, "stepparent", { g: "Адам", sx: "M" }));
+  const [placeholder] = parentsIn(h, danilo);
+  assert.ok(placeholder);
+  assert.deepEqual(h.tree.view().people.get(placeholder).f, {});
+  const adam = [...change.puts.keys()].find(k => h.tree.view().people.get(k)?.f.g === "Адам");
+  assert.deepEqual(partnersIn(h, adam), [placeholder]);
+  assert.deepEqual(parentsIn(h, adam), []);
+  assert.equal(change.group.changes.length > 0, true);
+});
+
+test("two parents and no clear choice throws choose, and ofParent settles it", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const father = h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  for (const fields of [{ g: "Ема", sx: "X" }, { g: "Ема" }]) {
+    const err = caught(() => h.tree.addRelative(danilo, "stepparent", fields));
+    assert.equal(err?.code, "choose");
+  }
+  const ema = h.addRel(danilo, "stepparent", { g: "Ема", sx: "X" }, { ofParent: mother });
+  assert.deepEqual(partnersIn(h, ema), [mother]);
+  // an explicit parent wins over the sex rule
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" }, { ofParent: father });
+  assert.deepEqual(partnersIn(h, adam), [father]);
+});
+
+test("ofParent must be a current parent of the person", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const stranger = h.add({ g: "Миро", sx: "M" });
+  assert.equal(caught(() => h.tree.addRelative(danilo, "stepparent", { g: "Адам", sx: "M" }, { ofParent: stranger }))?.code, "invalid");
+  assert.equal(caught(() => h.tree.addRelative(danilo, "stepparent", { g: "Адам", sx: "M" }, { ofParent: danilo }))?.code, "invalid");
+  assert.equal(caught(() => h.tree.addRelative(danilo, "stepparent", { g: "Адам", sx: "M" }, { ofParent: "f".repeat(16) }))?.code, "invalid");
+});
+
+test("adding a stepparent is one change and one undo removes all of it", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const change = h.run(h.tree.addRelative(danilo, "stepparent", { g: "Адам", sx: "M" }));
+  assert.equal(change.group.action, "add");
+  const before = h.tree.view();
+  assert.equal(before.people.size, 3); // Данило, the nameless parent, Адам
+  const undo = h.run(h.tree.undo(change.group));
+  assert.equal(undo.skipped, 0);
+  const view = h.tree.view();
+  assert.equal(view.partnerLinks.length, 0);
+  assert.equal(view.parentLinks.length, 0);
+  assert.equal([...view.people.values()].some(p => p.f.g === "Адам"), false);
+});
+
+test("a stepparent never gets a parent link to the person", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const change = h.run(h.tree.addRelative(danilo, "stepparent", { g: "Адам", sx: "M" }));
+  assert.equal([...change.puts.keys()].some(k => k.startsWith("p:") && k.endsWith(`:${danilo}`)), false);
+  assert.equal(parentsIn(h, danilo).length, 1);
+  assert.equal(h.tree.view().parentLinks.filter(l => l.child === danilo).length, 1);
+});
+
+test("link stepparent follows the same parent choice and refusals", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const father = h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const adam = h.add({ g: "Адам", sx: "M" });
+  const x = h.add({ g: "Ема", sx: "X" });
+  // the sex rule picks the mother for a man
+  h.run(h.tree.link("stepparent", danilo, adam));
+  assert.deepEqual(partnersIn(h, adam), [mother]);
+  // ambiguous
+  assert.equal(caught(() => h.tree.link("stepparent", danilo, x))?.code, "choose");
+  h.run(h.tree.link("stepparent", danilo, x, { ofParent: father }));
+  assert.deepEqual(partnersIn(h, x), [father]);
+  // linking again changes nothing
+  assert.equal(h.tree.link("stepparent", danilo, x, { ofParent: father }).puts.size, 0);
+  // a parent of the person, or the person, is refused
+  assert.ok(caught(() => h.tree.link("stepparent", danilo, father)));
+  assert.ok(caught(() => h.tree.link("stepparent", danilo, danilo)));
+  // ofParent must be a parent
+  const lea = h.add({ g: "Леа", sx: "F" });
+  assert.equal(caught(() => h.tree.link("stepparent", danilo, lea, { ofParent: x }))?.code, "invalid");
+  // no parents: a nameless parent is made
+  const lone = h.add({ g: "Миро2" });
+  h.run(h.tree.link("stepparent", lone, lea));
+  const [placeholder] = parentsIn(h, lone);
+  assert.deepEqual(partnersIn(h, lea).includes(placeholder), true);
+  assert.deepEqual(parentsIn(h, lea), []);
+});
+
+test("the derived label says whether B is a stepparent of A", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило" });
+  const father = h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const lea = h.addRel(danilo, "stepparent", { g: "Леа", sx: "F" });
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  const ema = h.addRel(danilo, "stepparent", { g: "Ема" }, { ofParent: mother });
+  let view = h.tree.view();
+  assert.equal(stepLabel(view, danilo, lea), "stepmother");
+  assert.equal(stepLabel(view, danilo, adam), "stepfather");
+  assert.equal(stepLabel(view, danilo, ema), "stepparent");
+  assert.equal(stepLabel(view, danilo, father), null);
+  assert.equal(stepLabel(view, danilo, mother), null);
+  assert.equal(stepLabel(view, lea, danilo), null);
+  // a partner who is also a parent (the parents' own partnership) is not a stepparent
+  h.run(h.tree.link("partner", father, mother));
+  view = h.tree.view();
+  assert.equal(stepLabel(view, danilo, mother), null);
+  assert.deepEqual(stepparentsOf(view, danilo).sort(), [lea, adam, ema].sort());
+});
+
+test("GEDCOM round trip keeps the stepparent as the parent's spouse", async () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило", s: "Новаков" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  const text = exportGedcom(h.tree.view(), new Date(T0));
+  const other = makeTree({ prefix: "b", device: pid("e", 1) });
+  let n = 0;
+  const result = await importGedcom(other.tree, new TextEncoder().encode(text), { now: other.wall.now, newId: () => pid("9", ++n) });
+  other.run(result.change);
+  const view = other.tree.view();
+  const find = g => [...view.people.values()].find(p => p.f.g === g).id;
+  const [d, m, a] = [find("Данило"), find("Теодора"), find("Адам")];
+  assert.deepEqual(view.parentLinks.filter(l => l.child === d).map(l => l.parent), [m]);
+  assert.equal(view.parentLinks.some(l => l.parent === a), false);
+  assert.equal(view.partnerLinks.some(l => (l.a === a && l.b === m) || (l.a === m && l.b === a)), true);
+  assert.deepEqual(stepparentsOf(view, d), [a]);
+  assert.ok(mother && adam);
 });

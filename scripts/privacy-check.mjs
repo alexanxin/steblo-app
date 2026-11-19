@@ -53,7 +53,10 @@ const checked = sources(process.argv[2]).filter(s => !BINARY.test(s.path) && !s.
 let hits = 0;
 for (const source of checked) {
   source.read().split("\n").forEach((text, i) => {
-    for (const word of text.match(/\p{L}+/gu) ?? []) {
+    // Whole letter-and-digit tokens: a hash or ID such as "dc12f0bace…" holds letter runs that can look like a name, and a real name has no digits.
+    for (const token of text.match(/[\p{L}\p{N}]+/gu) ?? []) {
+      if (/\p{N}/u.test(token)) continue;
+      const word = token;
       const k = matchKey(word);
       if (k.length >= 3 && keys.has(k) && !allow.has(k)) { console.log(`${source.label}:${i + 1}: ${word}`); hits += 1; }
     }

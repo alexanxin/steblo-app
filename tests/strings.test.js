@@ -13,7 +13,7 @@ const DYNAMIC = {
   "about.${result}": ["latest", "update", "offline", "failed", "unsupported"],
   "date.${v}": ["abt", "bef", "aft", "est"],
   "dup.${d.relation}": ["parent", "partner", "child"],
-  "form.add.${relation}": ["parent", "child", "partner", "sibling"],
+  "form.add.${relation}": ["parent", "child", "partner", "sibling", "stepparent"],
   "history.action.${g.action}": ["add", "edit", "delete", "restore", "merge", "notsame", "erase", "undo", "sync", "import", "restamp"],
   "join.asks.${q.relation}": ["parent", "partner", "child"],
   "join.autoRel.${e.relation}": ["parent", "partner", "child"],

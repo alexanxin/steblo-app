@@ -4,7 +4,7 @@
 import { openStorage } from "./storage.js";
 import { createI18n, guessLanguage } from "./i18n.js";
 import { createClock } from "../src/clock.js";
-import { createTree } from "../src/tree.js";
+import { createTree, stepparentsOf, stepLabel } from "../src/tree.js";
 import { commitToHistory } from "../src/history.js";
 import { layoutForest, layoutHourglass, spousesOf } from "../src/layout.js";
 import { searchPeople } from "../src/search.js";
@@ -378,6 +378,7 @@ function renderPanel() {
   const partners = view.partnerLinks.filter(l => l.a === id || l.b === id);
   const group = (key, nodes) => nodes.length && body.push(h("section", { class: "sec" }, h("h2", null, ctx.t(key)), h("div", { class: "people-list" }, ...nodes)));
   group("rel.parents", parents.map(p => chip(p)));
+  group("rel.stepparents", stepparentsOf(view, id).map(p => chip(p, ` · ${ctx.t(`rel.${stepLabel(view, id, p)}`)}`)));
   group("rel.partners", partners.map(l => {
     const other = l.a === id ? l.b : l.a;
     const bits = [l.f.md ? `⚭ ${ctx.dateText(l.f.md)}` : null, l.f.en ? ctx.t("rel.ended") : null].filter(Boolean).join(" · ");

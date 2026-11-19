@@ -131,3 +131,81 @@ test("no two cards in a row overlap", () => {
   check(layoutForest(view));
   for (const id of [...view.people.keys()].slice(100, 130)) check(layoutHourglass(view, id, { up: 4, down: 3 }));
 });
+
+// ---- stepparents on the up side of the hourglass: drawn beside their partner, with a partner line and no line to the child
+const noOverlap = layout => {
+  const rows = new Map();
+  for (const n of layout.nodes) (rows.get(n.y) ?? rows.set(n.y, []).get(n.y)).push(n.x);
+  for (const xs of rows.values()) {
+    xs.sort((a, b) => a - b);
+    for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= CARD_W - 0.5, "cards overlap");
+  }
+};
+const touches = (layout, x, y) => layout.edges.filter(e => e.d.includes(`${x},`) || e.d.includes(`H${x}`) || e.d.includes(`V${y}`));
+
+test("a stepfather is drawn on his partner's row beside her, with a partner line and no line down", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило", sx: "M" });
+  const teodora = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  const layout = layoutHourglass(h.tree.view(), danilo);
+  const at = byId(layout);
+  assert.equal(at.get(adam).y, at.get(teodora).y);
+  assert.equal(at.get(adam).x - at.get(teodora).x > CARD_W, true);
+  assert.equal(at.get(adam).x - at.get(teodora).x < CARD_W + 60, true);
+  assert.equal(at.get(adam).kind, "spouse");
+  const left = at.get(teodora).x + CARD_W / 2;
+  assert.ok(layout.edges.some(e => e.cls === "marriage" && e.d === `M${left},${at.get(teodora).y}H${at.get(adam).x - CARD_W / 2}`));
+  // the only line to Danilo comes down from Teodora
+  assert.equal(layout.edges.filter(e => e.cls === "").some(e => e.d.includes(`M${at.get(adam).x},`)), false);
+  noOverlap(layout);
+});
+
+test("with both parents and a stepfather the parents stay adjacent and he is outside the mother", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило", sx: "M" });
+  const father = h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  const lea = h.addRel(danilo, "stepparent", { g: "Леа", sx: "F" });
+  const layout = layoutHourglass(h.tree.view(), danilo);
+  const at = byId(layout);
+  const [f, m, a, l] = [father, mother, adam, lea].map(id => at.get(id));
+  assert.equal(m.x - f.x < CARD_W + 60, true); // adjacent
+  assert.ok(a.x > m.x, "the stepfather is on the mother's outer side");
+  assert.ok(l.x < f.x, "the stepmother is on the father's outer side");
+  assert.equal(new Set([f.y, m.y, a.y, l.y]).size, 1);
+  noOverlap(layout);
+});
+
+test("a grandparent's other partner is drawn on the grandparent row, and not beyond the up depth", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило", sx: "M" });
+  const mother = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  const grandma = h.addRel(mother, "parent", { g: "Ема", sx: "F" });
+  const grandpa = h.addRel(mother, "parent", { g: "Миро", sx: "M" });
+  const lea = h.addRel(grandma, "partner", { g: "Леа", sx: "F" });
+  const layout = layoutHourglass(h.tree.view(), danilo);
+  const at = byId(layout);
+  assert.equal(at.get(lea).y, at.get(grandma).y);
+  assert.ok(at.get(lea).x > at.get(grandma).x, "outside the right-hand parent");
+  noOverlap(layout);
+  // one generation up leaves the grandparents, and so their partners, out
+  const short = layoutHourglass(h.tree.view(), danilo, { up: 1 });
+  assert.equal(byId(short).has(lea), false);
+  assert.equal(byId(short).has(grandma), false);
+});
+
+test("stepparents do not make wide trees overlap, and a stepparent's own parents are not drawn", () => {
+  const h = makeTree();
+  const danilo = h.add({ g: "Данило", sx: "M" });
+  const miro = h.addRel(danilo, "parent", { g: "Миро", sx: "M" });
+  const teodora = h.addRel(danilo, "parent", { g: "Теодора", sx: "F" });
+  for (const id of [miro, teodora]) { h.addRel(id, "parent", { sx: "M" }); h.addRel(id, "parent", { sx: "F" }); }
+  const adam = h.addRel(danilo, "stepparent", { g: "Адам", sx: "M" });
+  const adamsMum = h.addRel(adam, "parent", { g: "Ема", sx: "F" });
+  h.addRel(danilo, "stepparent", { g: "Леа", sx: "F" });
+  const layout = layoutHourglass(h.tree.view(), danilo, { up: 3, down: 1 });
+  assert.equal(byId(layout).has(adamsMum), false);
+  noOverlap(layout);
+});
