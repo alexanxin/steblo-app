@@ -489,6 +489,8 @@
   "landing.features.history.title": "Историја и враќање",
   "landing.features.history.text": "Секоја промена се чува. Врати грешка или види кој што променил.",
   "landing.changelog.title": "Новости",
+  "landing.changelog.more": "Покажи постари новости",
+  "landing.changelog.fewer": "Покажи помалку",
   "landing.changelog.e1.title": "Помајка и потатко",
   "landing.changelog.e1.text": "Сега можеш да додадеш помајка или потатко. Се цртаат до родителот со кого се партнери, на панелот на детето се именувани како помајка или потатко и се гледаат во прегледот околу детето.",
   "landing.changelog.e2.title": "Стеблото се чува кога апликацијата се ажурира",

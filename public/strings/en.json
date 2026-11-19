@@ -489,6 +489,8 @@
   "landing.features.history.title": "History and undo",
   "landing.features.history.text": "Every change is kept. Undo a mistake, or see who changed what.",
   "landing.changelog.title": "What's new",
+  "landing.changelog.more": "Show older updates",
+  "landing.changelog.fewer": "Show fewer",
   "landing.changelog.e1.title": "Stepmother and stepfather",
   "landing.changelog.e1.text": "You can now add a stepmother or stepfather. They sit beside the parent they are partnered with, are named as stepparents on the child's panel, and show in the child's view around them.",
   "landing.changelog.e2.title": "Your tree is kept when the app updates",
