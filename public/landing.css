@@ -67,9 +67,11 @@ h2.small { font-size: 15px; }
 .phone-wrap { display: grid; place-items: center; }
 .loop { display: grid; gap: 14px; justify-items: center; width: 100%; }
 /* the phones are a Blender render (scripts/hero-phones.py); ui/landing.js lays the live screens onto it */
-.phones { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1584 / 1003; }
+.phones { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1783 / 1125; }
 .phones-img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.phone { position: absolute; left: 0; top: 0; width: 280px; height: 540px; transform-origin: 0 0; }
+.phone { position: absolute; left: 0; top: 0; width: 280px; height: 606px; transform-origin: 0 0; }
+.mock-island { fill: #000; }
+.mock-home { fill: var(--c-dim); }
 .phone .mock { width: 100%; height: 100%; }
 .mock-glare { pointer-events: none; }
 .mock-glare-on { stop-color: #ffffff; stop-opacity: 0.08; }

@@ -54,17 +54,18 @@ function cards(i18n, people, links, small) {
   ];
 }
 
-const overlay = (cls, ...kids) => svg("g", { class: "mock-over " + cls }, svg("rect", { class: "mock-veil", x: 10, y: 96, width: 280, height: 420, rx: 4 }), ...kids);
+const overlay = (cls, ...kids) => svg("g", { class: "mock-over " + cls }, svg("rect", { class: "mock-veil", x: 10, y: 96, width: 280, height: 490, rx: 4 }), ...kids);
 
 function phone(i18n, owner, people, links) {
   const qrCells = svg("g", { transform: "translate(56 170)" });
   const glare = `glare-${owner === "Данило" ? "a" : "b"}`;
   // only the screen: the phone around it is the Blender render (public/hero/phones.webp)
-  const node = svg("svg", { viewBox: "10 10 280 540", class: "mock", "aria-hidden": "true", focusable: "false" },
+  const node = svg("svg", { viewBox: "10 10 280 606", class: "mock", "aria-hidden": "true", focusable: "false" },
     svg("defs", {}, svg("linearGradient", { id: glare, x1: 0, y1: 0, x2: 1, y2: 1 },
       svg("stop", { offset: 0, class: "mock-glare-on" }), svg("stop", { offset: 0.45, class: "mock-glare-off" }))),
-    svg("rect", { class: "mock-screen", x: 10, y: 10, width: 280, height: 540, rx: 32 }),
-    svg("rect", { class: "mock-notch", x: 112, y: 20, width: 76, height: 8, rx: 4 }),
+    svg("rect", { class: "mock-screen", x: 10, y: 10, width: 280, height: 606, rx: 32 }),
+    svg("rect", { class: "mock-island", x: 116, y: 18, width: 68, height: 20, rx: 10 }),
+    svg("rect", { class: "mock-home", x: 105, y: 604, width: 90, height: 4, rx: 2 }),
     svg("rect", { class: "mock-pill", x: 28, y: 48, width: 244, height: 36, rx: 18 }),
     svg("text", { class: "mock-brand", x: 46, y: 71 }, "STEBLO"),
     svg("text", { class: "mock-owner", x: 256, y: 70, "text-anchor": "end" }, nameText(i18n, owner)),
@@ -76,15 +77,15 @@ function phone(i18n, owner, people, links) {
       svg("text", { class: "mock-note", x: 150, y: 400, "text-anchor": "middle" }, i18n.t("landing.loop.scanning"))),
     overlay("is-code", svg("text", { class: "mock-note", x: 150, y: 236, "text-anchor": "middle" }, i18n.t("landing.loop.same")),
       svg("text", { class: "mock-code", x: 150, y: 296, "text-anchor": "middle" }, CODE)),
-    svg("rect", { class: "mock-glare", x: 10, y: 10, width: 280, height: 540, rx: 32, fill: `url(#${glare})` }));
+    svg("rect", { class: "mock-glare", x: 10, y: 10, width: 280, height: 606, rx: 32, fill: `url(#${glare})` }));
   return { node, qrCells };
 }
 
 // Where the screens sit in phones.webp, as fractions of the image: top left, top right, bottom right,
 // bottom left. Printed by scripts/hero-phones.py; render again and paste if the scene changes.
 const HERO = {
-  a: [[0.21004, 0.06787], [0.45831, 0.13766], [0.3374, 0.86518], [0.05808, 0.77557]],
-  b: [[0.51518, 0.13766], [0.76345, 0.06787], [0.91541, 0.77557], [0.6361, 0.86518]],
+  a: [[0.21254, 0.05261], [0.44335, 0.11707], [0.31076, 0.88989], [0.04532, 0.80311]],
+  b: [[0.53309, 0.11707], [0.7639, 0.05261], [0.93112, 0.80311], [0.66568, 0.88989]],
 };
 
 // The CSS transform that maps a w x h box onto the quad q (pixels): a plane homography as matrix3d.
@@ -115,8 +116,8 @@ function placeScreens() {
   const box = $(".phones"), w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;
   const px = q => q.map(([x, y]) => [x * w, y * h]);
-  $("#phone-a").style.transform = quadTransform(280, 540, px(HERO.a));
-  $("#phone-b").style.transform = quadTransform(280, 540, px(HERO.b));
+  $("#phone-a").style.transform = quadTransform(280, 606, px(HERO.a));
+  $("#phone-b").style.transform = quadTransform(280, 606, px(HERO.b));
   const mid = pts => pts.reduce(([sx, sy], [x, y]) => [sx + x / pts.length, sy + y / pts.length], [0, 0]);
   const [bx, by] = mid([HERO.a[1], HERO.a[2], HERO.b[0], HERO.b[3]]);
   const beams = $(".beams");

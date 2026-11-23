@@ -10,14 +10,15 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SAMPLES = int(ARGS[0]) if ARGS else 160
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "hero", "phones.webp")
 
-# metres. The display has the SVG screen's proportions (280 x 540, corner radius 32).
-SCREEN_W = 0.065
-SCREEN_H = SCREEN_W * 540 / 280
+# metres. A current flagship: thin even bezel, flat satin-titanium sides. The display has the SVG
+# screen's proportions (280 x 606, corner radius 32).
+SCREEN_W = 0.0688
+SCREEN_H = SCREEN_W * 606 / 280
 SCREEN_R = SCREEN_W * 32 / 280
-BEZEL = 0.0025
-PHONE_W, PHONE_H, PHONE_T = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL + 0.0006, 0.0078
+BEZEL = 0.0013
+PHONE_W, PHONE_H, PHONE_T = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL, 0.0082
 PHONE_R = SCREEN_R + BEZEL
-SPREAD, TURN = 0.052, 12  # centre offset from the middle (m), turn toward each other (degrees)
+SPREAD, TURN = 0.062, 12  # centre offset from the middle (m), turn toward each other (degrees)
 
 for ob in list(bpy.data.objects): bpy.data.objects.remove(ob)
 scene = bpy.context.scene
@@ -56,7 +57,7 @@ def rounded_slab(name, w, h, t, r, z0, mat, rim=0.0):
 def phone(name, body_mat, x, turn_deg):
     root = bpy.data.objects.new(name, None)
     scene.collection.objects.link(root)
-    body = rounded_slab(name + "-body", PHONE_W, PHONE_H, PHONE_T - 0.0006, PHONE_R, 0, body_mat, rim=0.0009)
+    body = rounded_slab(name + "-body", PHONE_W, PHONE_H, PHONE_T - 0.0006, PHONE_R, 0, body_mat, rim=0.0004)
     glass = rounded_slab(name + "-glass", PHONE_W - 0.0003, PHONE_H - 0.0003, 0.0006, PHONE_R - 0.00015, PHONE_T - 0.0006, GLASS)
     screen = rounded_slab(name + "-screen", SCREEN_W, SCREEN_H, 0.00002, SCREEN_R, PHONE_T + 0.00001, DISPLAY)
     button = rounded_slab(name + "-button", 0.0012, 0.016, 0.0028, 0.0005, PHONE_T / 2 - 0.0014, body_mat)
@@ -69,8 +70,8 @@ def phone(name, body_mat, x, turn_deg):
 
 GLASS = material("glass", (0.004, 0.005, 0.006), rough=0.04, coat=1.0)
 DISPLAY = material("display", (0.012, 0.016, 0.02), rough=0.08)
-GRAPHITE = material("graphite", (0.035, 0.04, 0.045), metallic=0.8, rough=0.45)
-SAGE = material("sage", (0.30, 0.42, 0.28), metallic=0.5, rough=0.45)
+GRAPHITE = material("graphite", (0.045, 0.047, 0.05), metallic=1.0, rough=0.4)
+SAGE = material("sage", (0.26, 0.38, 0.27), metallic=1.0, rough=0.42)
 
 screen_a = phone("phone-a", GRAPHITE, -SPREAD, -TURN)
 screen_b = phone("phone-b", SAGE, SPREAD, TURN)
