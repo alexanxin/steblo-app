@@ -58,8 +58,11 @@ const overlay = (cls, ...kids) => svg("g", { class: "mock-over " + cls }, svg("r
 
 function phone(i18n, owner, people, links) {
   const qrCells = svg("g", { transform: "translate(56 170)" });
-  const node = svg("svg", { viewBox: "0 0 300 560", class: "mock", "aria-hidden": "true", focusable: "false" },
-    svg("rect", { class: "mock-body", x: 1, y: 1, width: 298, height: 558, rx: 40 }),
+  const glare = `glare-${owner === "Данило" ? "a" : "b"}`;
+  // only the screen: the phone around it is the Blender render (public/hero/phones.webp)
+  const node = svg("svg", { viewBox: "10 10 280 540", class: "mock", "aria-hidden": "true", focusable: "false" },
+    svg("defs", {}, svg("linearGradient", { id: glare, x1: 0, y1: 0, x2: 1, y2: 1 },
+      svg("stop", { offset: 0, class: "mock-glare-on" }), svg("stop", { offset: 0.45, class: "mock-glare-off" }))),
     svg("rect", { class: "mock-screen", x: 10, y: 10, width: 280, height: 540, rx: 32 }),
     svg("rect", { class: "mock-notch", x: 112, y: 20, width: 76, height: 8, rx: 4 }),
     svg("rect", { class: "mock-pill", x: 28, y: 48, width: 244, height: 36, rx: 18 }),
@@ -72,8 +75,53 @@ function phone(i18n, owner, people, links) {
       svg("rect", { class: "mock-beam", x: 64, y: 180, width: 172, height: 3 }),
       svg("text", { class: "mock-note", x: 150, y: 400, "text-anchor": "middle" }, i18n.t("landing.loop.scanning"))),
     overlay("is-code", svg("text", { class: "mock-note", x: 150, y: 236, "text-anchor": "middle" }, i18n.t("landing.loop.same")),
-      svg("text", { class: "mock-code", x: 150, y: 296, "text-anchor": "middle" }, CODE)));
+      svg("text", { class: "mock-code", x: 150, y: 296, "text-anchor": "middle" }, CODE)),
+    svg("rect", { class: "mock-glare", x: 10, y: 10, width: 280, height: 540, rx: 32, fill: `url(#${glare})` }));
   return { node, qrCells };
+}
+
+// Where the screens sit in phones.webp, as fractions of the image: top left, top right, bottom right,
+// bottom left. Printed by scripts/hero-phones.py; render again and paste if the scene changes.
+const HERO = {
+  a: [[0.21004, 0.06787], [0.45831, 0.13766], [0.3374, 0.86518], [0.05808, 0.77557]],
+  b: [[0.51518, 0.13766], [0.76345, 0.06787], [0.91541, 0.77557], [0.6361, 0.86518]],
+};
+
+// The CSS transform that maps a w x h box onto the quad q (pixels): a plane homography as matrix3d.
+function quadTransform(w, h, q) {
+  const src = [[0, 0], [w, 0], [w, h], [0, h]], a = [], b = [];
+  src.forEach(([x, y], i) => {
+    const [X, Y] = q[i];
+    a.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+    a.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+  });
+  for (let c = 0; c < 8; c++) { // Gaussian elimination with partial pivoting
+    let p = c;
+    for (let r = c + 1; r < 8; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+    [a[c], a[p]] = [a[p], a[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) {
+      if (r === c) continue;
+      const f = a[r][c] / a[c][c];
+      for (let k = c; k < 8; k++) a[r][k] -= f * a[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  const m = b.map((v, i) => v / a[i][i]);
+  return `matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,1)`;
+}
+
+// lay the two live screens onto the render, and the hopping dots between them
+function placeScreens() {
+  const box = $(".phones"), w = box.clientWidth, h = box.clientHeight;
+  if (!w || !h) return;
+  const px = q => q.map(([x, y]) => [x * w, y * h]);
+  $("#phone-a").style.transform = quadTransform(280, 540, px(HERO.a));
+  $("#phone-b").style.transform = quadTransform(280, 540, px(HERO.b));
+  const mid = pts => pts.reduce(([sx, sy], [x, y]) => [sx + x / pts.length, sy + y / pts.length], [0, 0]);
+  const [bx, by] = mid([HERO.a[1], HERO.a[2], HERO.b[0], HERO.b[3]]);
+  const beams = $(".beams");
+  beams.style.left = `${bx * w}px`;
+  beams.style.top = `${by * h}px`;
 }
 
 // a made-up QR frame: random modules plus the three finder squares
@@ -129,6 +177,7 @@ function createLoop(i18n) {
   pause.addEventListener("click", () => setPaused(!paused));
   dots.forEach((d, k) => d.addEventListener("click", () => { if (!still) { paused = true; setPaused(true); } show(k); }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) show(step); else clear(); });
+  new ResizeObserver(placeScreens).observe($(".phones"));
 
   return {
     render() {
@@ -136,6 +185,7 @@ function createLoop(i18n) {
       b = phone(i18n, "Ива", TREE_B, LINKS_B);
       $("#phone-a").replaceChildren(a.node);
       $("#phone-b").replaceChildren(b.node);
+      placeScreens();
       show(step);
     },
   };
