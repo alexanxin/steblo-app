@@ -1,8 +1,9 @@
 // Written by scripts/release.mjs. Do not edit: run `npm run release` after any change in public/.
 self.STEBLO_RELEASE = {
-  "version": "f1cd22605089e5fa",
+  "version": "ef2a37e0c9759575",
   "files": [
     "app/index.html",
+    "hero/phones.webp",
     "icons/apple-touch-icon.png",
     "icons/icon-192.png",
     "icons/icon-512.png",

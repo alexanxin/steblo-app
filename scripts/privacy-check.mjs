@@ -48,7 +48,7 @@ function sources(mode) {
   return files.filter(path => existsSync(path)).map(path => ({ path, label: path, read: () => readFileSync(path, "utf8") }));
 }
 
-const BINARY = /\.(png|jpg|ico|woff2?|wasm)$/;
+const BINARY = /\.(png|jpg|webp|ico|woff2?|wasm)$/;
 const checked = sources(process.argv[2]).filter(s => !BINARY.test(s.path) && !s.path.startsWith("public/vendor/"));
 let hits = 0;
 for (const source of checked) {
