@@ -16,42 +16,129 @@ const readChoice = () => {
 };
 const saveChoice = choice => { try { localStorage.setItem(KEY, JSON.stringify(choice)); } catch { /* fine */ } };
 
-// the sample tree: invented people only (given name, surname, birth year)
-const PEOPLE = [
-  { id: "adam", g: "Адам", s: "Новаков", y: 1938, x: 24, row: 0 },
-  { id: "lea", g: "Леа", s: "", y: 1941, x: 164, row: 0 },
-  { id: "danilo", g: "Данило", s: "Новаков", y: 1966, x: 24, row: 1, focus: true },
-  { id: "teodora", g: "Теодора", s: "", y: 1968, x: 164, row: 1 },
-  { id: "miro", g: "Миро", s: "Новаков", y: 1992, x: 24, row: 2 },
-  { id: "ema", g: "Ема", s: "Новаков", y: 1995, x: 164, row: 2 },
-];
+// ---------- the hero loop: two phones swap QR codes and their trees join. Invented people only.
 // English reads the names in Latin letters, like the Latin mode
 const nameText = (i18n, s) => (i18n.lang === "en" ? toLatin(s) : i18n.text(s));
-const CARD_W = 112, CARD_H = 52, TOP = 118, GAP = 112;
+// [given name, surname, birth year, x, y, shared]
+const TREE_A = [["Адам", "Новаков", 1938, 24, 118], ["Леа", "", 1941, 164, 118],
+  ["Данило", "Новаков", 1966, 24, 230], ["Теодора", "", 1968, 164, 230, true],
+  ["Миро", "Новаков", 1992, 24, 342], ["Ема", "Новакова", 1995, 164, 342]];
+const LINKS_A = [[true, "M136 144H164"], [false, "M150 144V202H80V230"], [true, "M136 256H164"], [false, "M150 256V314H80V342M150 314H220V342"]];
+const TREE_B = [["Благој", "Илиевски", 1940, 24, 118], ["Сафка", "", 1944, 164, 118],
+  ["Теодора", "Илиевска", 1968, 24, 230, true], ["Ива", "Илиевска", 1971, 164, 230]];
+const LINKS_B = [[true, "M136 144H164"], [false, "M150 144V202H80V230M150 202H220V230"]];
+const JOINED = [["Адам", "Новаков", 1938, 14, 120], ["Леа", "", 1941, 82, 120], ["Благој", "Илиевски", 1940, 156, 120], ["Сафка", "", 1944, 224, 120],
+  ["Данило", "Новаков", 1966, 20, 230], ["Теодора", "Илиевска", 1968, 112, 230, true], ["Ива", "Илиевска", 1971, 224, 230],
+  ["Миро", "Новаков", 1992, 20, 340], ["Ема", "Новакова", 1995, 112, 340]];
+const LINKS_JOINED = [[true, "M76 142H82"], [false, "M79 142V200H51V230"], [true, "M218 142H224"], [false, "M221 142V200H143V230M221 200H255V230"],
+  [true, "M82 252H112"], [false, "M97 252V310H51V340M97 310H143V340"]];
+const CODE = "KTRM"; // the app shows four letters A-Z on both phones
+const STEPS = [
+  { name: "own", ms: 2600, title: "landing.loop.own.title", text: "landing.loop.own.text" },
+  { name: "qr", ms: 4000, title: "landing.loop.qr.title", text: "landing.loop.qr.text" },
+  { name: "code", ms: 2400, title: "landing.loop.code.title", text: "landing.loop.code.text" },
+  { name: "match", ms: 2400, title: "landing.loop.match.title", text: "landing.loop.match.text" },
+  { name: "joined", ms: 4200, title: "landing.loop.joined.title", text: "landing.loop.joined.text" },
+];
 
-function sampleTree(i18n) {
-  const cy = row => TOP + row * GAP;
-  const mid = 150;
-  const links = [
-    // the parents are a couple; their child is Danilo
-    svg("path", { class: "mock-link marriage", d: `M${24 + CARD_W} ${cy(0) + CARD_H / 2}H164` }),
-    svg("path", { class: "mock-link", d: `M${mid} ${cy(0) + CARD_H / 2}V${cy(1) - 28}H${24 + CARD_W / 2}V${cy(1)}` }),
-    svg("path", { class: "mock-link marriage", d: `M${24 + CARD_W} ${cy(1) + CARD_H / 2}H164` }),
-    svg("path", { class: "mock-link", d: `M${mid} ${cy(1) + CARD_H / 2}V${cy(2) - 28}H${24 + CARD_W / 2}V${cy(2)}M${mid} ${cy(2) - 28}H${164 + CARD_W / 2}V${cy(2)}` }),
+function cards(i18n, people, links, small) {
+  const w = small ? 62 : 112, h = small ? 44 : 52;
+  return [
+    ...links.map(([marriage, d]) => svg("path", { class: marriage ? "mock-link marriage" : "mock-link", d })),
+    ...people.map(([g, s, y, x, top, shared]) => svg("g", { class: "mock-card" + (shared ? " is-shared" : "") + (small ? " is-small" : ""), transform: `translate(${x} ${top})` },
+      svg("rect", { width: w, height: h, rx: small ? 9 : 12 }),
+      svg("text", { class: "mock-name", x: small ? 7 : 12, y: small ? 15 : (s ? 22 : 26) }, nameText(i18n, g)),
+      s ? svg("text", { class: "mock-sur", x: small ? 7 : 12, y: small ? 27 : 37 }, nameText(i18n, s)) : null,
+      small ? svg("text", { class: "mock-year", x: 7, y: 38 }, String(y))
+        : svg("text", { class: "mock-year", x: w - 10, y: 18, "text-anchor": "end" }, String(y)))),
   ];
-  const cards = PEOPLE.map(p => svg("g", { class: p.focus ? "mock-card is-focus" : "mock-card", transform: `translate(${p.x} ${cy(p.row)})` },
-    svg("rect", { width: CARD_W, height: CARD_H, rx: 12 }),
-    svg("text", { class: "mock-name", x: 12, y: p.s ? 22 : 26 }, nameText(i18n, p.g)),
-    p.s ? svg("text", { class: "mock-sur", x: 12, y: 37 }, nameText(i18n, p.s)) : null,
-    svg("text", { class: "mock-year", x: CARD_W - 10, y: 18, "text-anchor": "end" }, String(p.y))));
-  return svg("svg", { viewBox: "0 0 300 560", class: "mock", "aria-hidden": "true", focusable: "false" },
+}
+
+const overlay = (cls, ...kids) => svg("g", { class: "mock-over " + cls }, svg("rect", { class: "mock-veil", x: 10, y: 96, width: 280, height: 420, rx: 4 }), ...kids);
+
+function phone(i18n, owner, people, links) {
+  const qrCells = svg("g", { transform: "translate(56 170)" });
+  const node = svg("svg", { viewBox: "0 0 300 560", class: "mock", "aria-hidden": "true", focusable: "false" },
     svg("rect", { class: "mock-body", x: 1, y: 1, width: 298, height: 558, rx: 40 }),
     svg("rect", { class: "mock-screen", x: 10, y: 10, width: 280, height: 540, rx: 32 }),
     svg("rect", { class: "mock-notch", x: 112, y: 20, width: 76, height: 8, rx: 4 }),
     svg("rect", { class: "mock-pill", x: 28, y: 48, width: 244, height: 36, rx: 18 }),
     svg("text", { class: "mock-brand", x: 46, y: 71 }, "STEBLO"),
-    svg("g", { class: "mock-dock" }, [0, 1, 2].map(k => svg("circle", { cx: 196 + k * 24, cy: 66, r: 5 }))),
-    ...links, ...cards);
+    svg("text", { class: "mock-owner", x: 256, y: 70, "text-anchor": "end" }, nameText(i18n, owner)),
+    svg("g", { class: "mock-tree is-own" }, ...cards(i18n, people, links, false)),
+    svg("g", { class: "mock-tree is-joined" }, ...cards(i18n, JOINED, LINKS_JOINED, true)),
+    overlay("is-qr", qrCells, svg("text", { class: "mock-note", x: 150, y: 400, "text-anchor": "middle" }, i18n.t("landing.loop.showing"))),
+    overlay("is-scan", svg("path", { class: "mock-bracket", d: "M60 200V170H90M210 170H240V200M240 340V370H210M90 370H60V340" }),
+      svg("rect", { class: "mock-beam", x: 64, y: 180, width: 172, height: 3 }),
+      svg("text", { class: "mock-note", x: 150, y: 400, "text-anchor": "middle" }, i18n.t("landing.loop.scanning"))),
+    overlay("is-code", svg("text", { class: "mock-note", x: 150, y: 236, "text-anchor": "middle" }, i18n.t("landing.loop.same")),
+      svg("text", { class: "mock-code", x: 150, y: 296, "text-anchor": "middle" }, CODE)));
+  return { node, qrCells };
+}
+
+// a made-up QR frame: random modules plus the three finder squares
+function drawQR(group) {
+  const n = 21, s = 188 / n, kids = [svg("rect", { class: "mock-qr-bg", x: -12, y: -12, width: 212, height: 212, rx: 8 })];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    if ((i < 7 && (j < 7 || j > 13)) || (i > 13 && j < 7)) continue;
+    if (Math.random() < 0.48) kids.push(svg("rect", { class: "mock-qr", x: j * s, y: i * s, width: s - 0.5, height: s - 0.5 }));
+  }
+  for (const [x, y] of [[0, 0], [146, 0], [0, 146]]) kids.push(
+    svg("rect", { class: "mock-finder", x: x + 3, y: y + 3, width: 36, height: 36 }),
+    svg("rect", { class: "mock-qr", x: x + 12, y: y + 12, width: 18, height: 18 }));
+  group.replaceChildren(...kids);
+}
+
+// The loop runs on its own, stops while the tab is hidden, and has a pause button and a dot per step.
+// With reduced motion it shows the joined tree and moves only when a dot is pressed.
+function createLoop(i18n) {
+  const root = $("#loop"), title = $("#loop-title"), text = $("#loop-text"), pause = $("#loop-pause");
+  const dots = $$("#loop-dots button");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let a, b, step = still ? STEPS.length - 1 : 0, paused = still, timer = 0, flicker = 0, swap = 0;
+  pause.hidden = still;
+
+  function roles(aShows) {
+    root.dataset.shows = aShows ? "a" : "b";
+  }
+  function clear() { clearTimeout(timer); clearTimeout(swap); clearInterval(flicker); }
+  function show(i) {
+    clear();
+    step = i;
+    const s = STEPS[i];
+    root.dataset.step = s.name;
+    title.dataset.i18n = s.title; title.textContent = i18n.t(s.title);
+    text.dataset.i18n = s.text; text.textContent = i18n.t(s.text);
+    dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+    if (s.name === "qr") {
+      roles(true);
+      const tick = () => { drawQR(a.qrCells); drawQR(b.qrCells); };
+      tick();
+      if (!still) flicker = setInterval(tick, 140);
+      if (!paused) swap = setTimeout(() => roles(false), s.ms / 2);
+    }
+    if (!paused && !document.hidden) timer = setTimeout(() => show((i + 1) % STEPS.length), s.ms);
+  }
+  function setPaused(p) {
+    paused = p;
+    pause.dataset.i18nLabel = p ? "landing.loop.play" : "landing.loop.pause";
+    pause.setAttribute("aria-label", i18n.t(pause.dataset.i18nLabel));
+    pause.setAttribute("aria-pressed", String(p));
+    show(step);
+  }
+  pause.addEventListener("click", () => setPaused(!paused));
+  dots.forEach((d, k) => d.addEventListener("click", () => { if (!still) { paused = true; setPaused(true); } show(k); }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) show(step); else clear(); });
+
+  return {
+    render() {
+      a = phone(i18n, "Данило", TREE_A, LINKS_A);
+      b = phone(i18n, "Ива", TREE_B, LINKS_B);
+      $("#phone-a").replaceChildren(a.node);
+      $("#phone-b").replaceChildren(b.node);
+      show(step);
+    },
+  };
 }
 
 async function main() {
@@ -60,7 +147,7 @@ async function main() {
   $("#report-mount").append(report.node);
 
   const meta = $('meta[name="description"]');
-  const phone = $("#phone");
+  const loop = createLoop(i18n);
   // What's new: the latest three show, the rest (still in the page) open from the button
   const logItems = $$("#changelog-list > li");
   const logMore = $("#log-more");
@@ -77,7 +164,7 @@ async function main() {
     syncLog();
     document.title = i18n.t("landing.docTitle");
     meta.setAttribute("content", i18n.t("landing.description"));
-    phone.replaceChildren(sampleTree(i18n));
+    loop.render();
     for (const b of $$(".lang")) b.setAttribute("aria-pressed", String(b.dataset.lang === i18n.lang && (b.dataset.lang === "en" || (b.dataset.latin === "1") === i18n.latin)));
     report.apply();
   }

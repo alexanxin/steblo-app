@@ -82,7 +82,24 @@
         </div>
       </div>
       <div class="phone-wrap">
-        <div id="phone" class="phone" role="img" data-i18n-label="landing.mock.label" aria-label="Пример семејно стебло на телефон, со измислени луѓе"></div>
+        <div class="loop" id="loop" data-step="own" data-shows="a">
+          <div class="phones" role="img" data-i18n-label="landing.loop.label" aria-label="Анимација: два телефона си разменуваат QR-кодови и нивните семејни стебла се спојуваат. Измислени луѓе.">
+            <div id="phone-a" class="phone"></div>
+            <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div id="phone-b" class="phone"></div>
+          </div>
+          <p class="loop-cap"><b id="loop-title" data-i18n="landing.loop.own.title">Секој роднина гради своја гранка</b> <span id="loop-text" data-i18n="landing.loop.own.text">Данило ја знае страната на татко си. Ива ја знае својата.</span></p>
+          <div class="loop-nav">
+            <button type="button" id="loop-pause" class="loop-pause" aria-pressed="false" data-i18n-label="landing.loop.pause" aria-label="Паузирај ја анимацијата"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+            <div id="loop-dots" class="loop-dots">
+              <button type="button" data-i18n-label="landing.loop.own.title" aria-label="Секој роднина гради своја гранка"></button>
+              <button type="button" data-i18n-label="landing.loop.qr.title" aria-label="Сретнете се и скенирајте ги кодовите"></button>
+              <button type="button" data-i18n-label="landing.loop.code.title" aria-label="Споредете ги четирите букви"></button>
+              <button type="button" data-i18n-label="landing.loop.match.title" aria-label="Стебло наоѓа кого делите"></button>
+              <button type="button" data-i18n-label="landing.loop.joined.title" aria-label="Двата телефона го имаат целото стебло"></button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
