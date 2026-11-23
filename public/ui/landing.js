@@ -144,7 +144,7 @@ function drawQR(group) {
 // The loop runs on its own, stops while the tab is hidden, and has a pause button and a dot per step.
 // With reduced motion it shows the joined tree and moves only when a dot is pressed.
 function createLoop(i18n) {
-  const root = $("#loop"), title = $("#loop-title"), text = $("#loop-text"), pause = $("#loop-pause");
+  const root = $("#loop"), caps = $$("#loop-cap > p"), pause = $("#loop-pause");
   const dots = $$("#loop-dots button");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let a, b, step = still ? STEPS.length - 1 : 0, paused = still, timer = 0, flicker = 0, swap = 0;
@@ -159,8 +159,7 @@ function createLoop(i18n) {
     step = i;
     const s = STEPS[i];
     root.dataset.step = s.name;
-    title.dataset.i18n = s.title; title.textContent = i18n.t(s.title);
-    text.dataset.i18n = s.text; text.textContent = i18n.t(s.text);
+    caps.forEach((p, k) => { p.classList.toggle("is-on", k === i); p.setAttribute("aria-hidden", String(k !== i)); });
     dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
     if (s.name === "qr") {
       roles(true);
