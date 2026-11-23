@@ -1,6 +1,6 @@
 // Written by scripts/release.mjs. Do not edit: run `npm run release` after any change in public/.
 self.STEBLO_RELEASE = {
-  "version": "ef2a37e0c9759575",
+  "version": "a592a765f469a6d0",
   "files": [
     "app/index.html",
     "hero/phones.webp",

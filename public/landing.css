@@ -107,7 +107,9 @@ h2.small { font-size: 15px; }
 .beams i:nth-child(3) { animation-delay: 0.6s; }
 .loop[data-shows="b"] .beams i { animation-direction: reverse; }
 @keyframes beam-hop { from { left: 0; opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } to { left: 34px; opacity: 0; } }
-.loop-cap { text-align: center; max-width: 30em; min-height: 3.2em; color: var(--c-muted); font-size: 15px; }
+.loop-cap { display: grid; text-align: center; max-width: 30em; color: var(--c-muted); font-size: 15px; }
+.loop-cap > p { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-medium) var(--ease-out); }
+.loop-cap > p.is-on { opacity: 1; }
 .loop-cap b { display: block; color: var(--c-text); font-size: 17px; }
 .loop-nav { display: flex; align-items: center; gap: 10px; }
 .loop-pause { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--c-border-strong); background: transparent; color: var(--c-muted); cursor: pointer; }
