@@ -57,14 +57,17 @@ function cards(i18n, people, links, small) {
 const overlay = (cls, ...kids) => svg("g", { class: "mock-over " + cls }, svg("rect", { class: "mock-veil", x: 10, y: 96, width: 280, height: 490, rx: 4 }), ...kids);
 
 function phone(i18n, owner, people, links) {
+  const square = owner !== "Данило";
   const qrCells = svg("g", { transform: "translate(56 170)" });
   const glare = `glare-${owner === "Данило" ? "a" : "b"}`;
   // only the screen: the phone around it is the Blender render (public/hero/phones.webp)
   const node = svg("svg", { viewBox: "10 10 280 606", class: "mock", "aria-hidden": "true", focusable: "false" },
     svg("defs", {}, svg("linearGradient", { id: glare, x1: 0, y1: 0, x2: 1, y2: 1 },
       svg("stop", { offset: 0, class: "mock-glare-on" }), svg("stop", { offset: 0.45, class: "mock-glare-off" }))),
-    svg("rect", { class: "mock-screen", x: 10, y: 10, width: 280, height: 606, rx: 32 }),
-    svg("rect", { class: "mock-island", x: 116, y: 18, width: 68, height: 20, rx: 10 }),
+    svg("rect", { class: "mock-screen", x: 10, y: 10, width: 280, height: 606, rx: square ? 14 : 32 }),
+    // the two phones differ: a rounded one with a camera pill, a squarer one with a hole-punch camera
+    square ? svg("circle", { class: "mock-island", cx: 150, cy: 27, r: 7 })
+      : svg("rect", { class: "mock-island", x: 116, y: 18, width: 68, height: 20, rx: 10 }),
     svg("rect", { class: "mock-home", x: 105, y: 604, width: 90, height: 4, rx: 2 }),
     svg("rect", { class: "mock-pill", x: 28, y: 48, width: 244, height: 36, rx: 18 }),
     svg("text", { class: "mock-brand", x: 46, y: 71 }, "STEBLO"),
@@ -77,7 +80,7 @@ function phone(i18n, owner, people, links) {
       svg("text", { class: "mock-note", x: 150, y: 400, "text-anchor": "middle" }, i18n.t("landing.loop.scanning"))),
     overlay("is-code", svg("text", { class: "mock-note", x: 150, y: 236, "text-anchor": "middle" }, i18n.t("landing.loop.same")),
       svg("text", { class: "mock-code", x: 150, y: 296, "text-anchor": "middle" }, CODE)),
-    svg("rect", { class: "mock-glare", x: 10, y: 10, width: 280, height: 606, rx: 32, fill: `url(#${glare})` }));
+    svg("rect", { class: "mock-glare", x: 10, y: 10, width: 280, height: 606, rx: square ? 14 : 32, fill: `url(#${glare})` }));
   return { node, qrCells };
 }
 

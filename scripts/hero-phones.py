@@ -54,12 +54,13 @@ def rounded_slab(name, w, h, t, r, z0, mat, rim=0.0):
     return ob
 
 
-def phone(name, body_mat, x, turn_deg):
+def phone(name, body_mat, x, turn_deg, screen_r=SCREEN_R):
+    phone_r = screen_r + BEZEL
     root = bpy.data.objects.new(name, None)
     scene.collection.objects.link(root)
-    body = rounded_slab(name + "-body", PHONE_W, PHONE_H, PHONE_T - 0.0006, PHONE_R, 0, body_mat, rim=0.0004)
-    glass = rounded_slab(name + "-glass", PHONE_W - 0.0003, PHONE_H - 0.0003, 0.0006, PHONE_R - 0.00015, PHONE_T - 0.0006, GLASS)
-    screen = rounded_slab(name + "-screen", SCREEN_W, SCREEN_H, 0.00002, SCREEN_R, PHONE_T + 0.00001, DISPLAY)
+    body = rounded_slab(name + "-body", PHONE_W, PHONE_H, PHONE_T - 0.0006, phone_r, 0, body_mat, rim=0.0004)
+    glass = rounded_slab(name + "-glass", PHONE_W - 0.0003, PHONE_H - 0.0003, 0.0006, phone_r - 0.00015, PHONE_T - 0.0006, GLASS)
+    screen = rounded_slab(name + "-screen", SCREEN_W, SCREEN_H, 0.00002, screen_r, PHONE_T + 0.00001, DISPLAY)
     button = rounded_slab(name + "-button", 0.0012, 0.016, 0.0028, 0.0005, PHONE_T / 2 - 0.0014, body_mat)
     button.location = (PHONE_W / 2 + 0.0003, 0.02, 0)
     for ob in (body, glass, screen, button): ob.parent = root
@@ -71,10 +72,11 @@ def phone(name, body_mat, x, turn_deg):
 GLASS = material("glass", (0.004, 0.005, 0.006), rough=0.04, coat=1.0)
 DISPLAY = material("display", (0.012, 0.016, 0.02), rough=0.08)
 GRAPHITE = material("graphite", (0.045, 0.047, 0.05), metallic=1.0, rough=0.4)
-SAGE = material("sage", (0.26, 0.38, 0.27), metallic=1.0, rough=0.42)
+SAGE = material("sage", (0.62, 0.68, 0.70), metallic=1.0, rough=0.3)  # light silver-blue
 
 screen_a = phone("phone-a", GRAPHITE, -SPREAD, -TURN)
-screen_b = phone("phone-b", SAGE, SPREAD, TURN)
+# the second phone is a squarer flagship: tighter corners (the page draws a hole-punch camera)
+screen_b = phone("phone-b", SAGE, SPREAD, TURN, screen_r=SCREEN_W * 14 / 280)
 
 # floor that only catches shadows; the page shows through everywhere else
 bpy.ops.mesh.primitive_plane_add(size=3, location=(0, 0, 0))
