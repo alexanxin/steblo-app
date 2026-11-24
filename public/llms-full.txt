@@ -8,7 +8,7 @@ A local-first family tree. Each person builds their own branch on their phone: t
 
 ## How it works
 
-1. Build your branch. Add yourself, your parents, partner and children, or import a GEDCOM file from another program.
+1. Build your branch. Add yourself, your parents, stepparents, partner and children, or import a GEDCOM file from another program.
 2. Meet a relative. Sit together. On both phones choose "Sync with a relative".
 3. Scan each other's codes. Each phone shows animated QR codes and scans the other's. The trees join. Steblo finds the people both trees share and asks about the uncertain matches.
 
@@ -22,6 +22,10 @@ What you join then travels on through the next relative you meet.
 - Works offline after the first visit.
 - Macedonian Cyrillic, Macedonian Latin and English; names and the whole interface switch between scripts.
 - History and undo: every change is kept, so a mistake can be undone and changes can be traced.
+- Stepmother and stepfather: a stepparent sits beside the parent they are partnered with and is named as a stepparent on the child's panel.
+- Linking a missing parent: when one parent of a child is an empty placeholder, another person can be linked into that place later, and the child's brothers and sisters get that parent too.
+- Joining family lines by marriage: in the whole-tree view, a button shows a partner both under their own parents and beside the family they married into, so the two family lines are not cut apart.
+- Start over: Settings can clear a phone, for example before importing a file.
 
 ## Privacy
 
