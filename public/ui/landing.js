@@ -215,7 +215,9 @@ async function main() {
   function render() {
     i18n.apply(document);
     syncLog();
-    document.title = i18n.t("landing.docTitle");
+    // the Cyrillic title carries "(Steblo)" for Latin-letter searches; in Latin letters it would read "Steblo (Steblo)"
+    const title = i18n.t("landing.docTitle");
+    document.title = i18n.latin ? title.replace(" (Steblo)", "") : title;
     meta.setAttribute("content", i18n.t("landing.description"));
     loop.render();
     for (const b of $$(".lang")) b.setAttribute("aria-pressed", String(b.dataset.lang === i18n.lang && (b.dataset.lang === "en" || (b.dataset.latin === "1") === i18n.latin)));

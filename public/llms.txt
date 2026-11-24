@@ -2,6 +2,8 @@
 
 > Steblo is a free family tree app for phones. You build your branch of the family tree on your own phone and join trees with relatives face to face by scanning animated QR codes. There is no account and no server: the tree never leaves the phone. It is a progressive web app (PWA) that works offline after the first visit. The interface is in Macedonian (Cyrillic and Latin) and English.
 
+A tree holds parents, stepparents, partners and children. GEDCOM files (for example from MyHeritage, Ancestry or Gramps) can be imported and exported, and the whole-tree view can show a partner beside both their own family and the family they married into.
+
 Steblo is in a test phase with a small group of users. Things can break, so users are told to keep backup files.
 
 ## Links
