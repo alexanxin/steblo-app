@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Стебло (Steblo): твоето семејно стебло на телефон</title>
-  <meta name="description" content="Бесплатно семејно стебло што живее на твојот телефон. Спој стебла со роднини преку QR-кодови, од телефон до телефон. Без профил, без сервер.">
+  <meta name="description" content="Стебло е бесплатна апликација за семејно (родословно) стебло на телефон. Спој го стеблото со роднини преку QR-кодови, без профил и без сервер.">
   <meta name="theme-color" content="#0e141a">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://steblo.lll.mk/">
@@ -13,7 +13,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="Стебло">
   <meta property="og:title" content="Стебло (Steblo): твоето семејно стебло на телефон">
-  <meta property="og:description" content="Креирај го твојот дел од фамилијарното стебло и спој стебла со роднини со едноставна синхронизација на телефоните преку QR-кодови. Без профил, без сервер.">
+  <meta property="og:description" content="Бесплатно семејно стебло што живее на твојот телефон. Спој го со стеблото на роднина од телефон до телефон преку QR-кодови. Без профил, без сервер.">
   <meta property="og:url" content="https://steblo.lll.mk/">
   <meta property="og:image" content="https://steblo.lll.mk/og/steblo-og.png">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="Стебло: семејно стебло на телефон">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Стебло (Steblo): твоето семејно стебло на телефон">
-  <meta name="twitter:description" content="Креирај го твојот дел од фамилијарното стебло и спој стебла со роднини со едноставна синхронизација на телефоните преку QR-кодови. Без профил, без сервер.">
+  <meta name="twitter:description" content="Бесплатно семејно стебло што живее на твојот телефон. Спој го со стеблото на роднина од телефон до телефон преку QR-кодови. Без профил, без сервер.">
   <meta name="twitter:image" content="https://steblo.lll.mk/og/steblo-og.png">
   <script type="application/ld+json">
   {
@@ -40,9 +40,20 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Стебло",
+    "alternateName": ["Steblo", "Стебло (Steblo)"],
+    "url": "https://steblo.lll.mk/",
+    "inLanguage": ["mk", "en"]
+  }
+  </script>
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" sizes="any">
   <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/motion.css">
@@ -91,7 +102,7 @@
             <div id="phone-b" class="phone"></div>
           </div>
           <!-- all five captions share one grid cell, so the block keeps the tallest one's height and the phones never move -->
-          <div class="loop-cap" id="loop-cap">
+          <div class="loop-cap" id="loop-cap" data-nosnippet>
             <p class="is-on"><b data-i18n="landing.loop.own.title">Секој роднина гради своја гранка</b> <span data-i18n="landing.loop.own.text">Данило ја знае страната на татко си. Ива ја знае својата.</span></p>
             <p aria-hidden="true"><b data-i18n="landing.loop.qr.title">Сретнете се и скенирајте ги кодовите</b> <span data-i18n="landing.loop.qr.text">Анимирани QR-кодови од телефон до телефон. Ништо не оди преку интернет.</span></p>
             <p aria-hidden="true"><b data-i18n="landing.loop.code.title">Споредете ги четирите букви</b> <span data-i18n="landing.loop.code.text">Истите букви на двата екрана значат дека се поврзале вистинските телефони.</span></p>
