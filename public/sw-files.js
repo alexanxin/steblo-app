@@ -1,6 +1,6 @@
 // Written by scripts/release.mjs. Do not edit: run `npm run release` after any change in public/.
 self.STEBLO_RELEASE = {
-  "version": "46256af4cd52fc59",
+  "version": "cbe3a80dd494d742",
   "files": [
     "app/index.html",
     "favicon.ico",
